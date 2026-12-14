@@ -1,0 +1,24 @@
+:root {
+}
+
+#canvas {
+    --width: 10;
+    --height: 17;
+    --button-width: 1rem;
+    --button-height: 1rem;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: balance;
+    place-content: center;
+    place-items: center;
+    flex-grow: 1;
+
+    width: calc(var(--width) * var(--button-width));
+    height: calc(var(--height) * var(--button-height));
+
+    button {
+	width: var(--button-width);
+	height: var(--button-height);
+    }
+}
+
