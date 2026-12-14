@@ -16,9 +16,13 @@
     width: calc(var(--width) * var(--button-width));
     height: calc(var(--height) * var(--button-height));
 
-    button {
+    .bead {
 	width: var(--button-width);
 	height: var(--button-height);
+
+	outline: 1px dotted grey;
+
+	user-select: none;
     }
 }
 
