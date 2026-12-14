@@ -45,9 +45,17 @@ function clear() {
 	<div class="bead" v-for="(bead, index) in beads" type="button" :style="`background-color: ${color_names[bead]}`" @pointerover="pointerover(index)">
 	</div>
     </section>
-    <dl v-for="(count, index) in colors_used">
-	<dt>{{color_names[index + 1]}}</dt>
-	<dd>{{count}}</dd>
-    </dl>
+    <table>
+	<tr>
+	    <td v-for="(count, index) in colors_used">
+		{{color_names[index + 1]}}
+	    </td>
+	</tr>
+	<tr>
+	    <td v-for="(count, index) in colors_used">
+		{{count}}
+	    </td>
+	</tr>
+    </table>
     <button @click="clear">clear</button>
 </template>
