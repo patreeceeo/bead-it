@@ -1,9 +1,10 @@
+import { setSyntheticLeadingComments } from 'typescript';
 import { ref } from 'vue'
 
 function getInitialState() {
     const width = 10;
     const height = 17;
-    const beads = new Array(height * width).fill(0);
+    const beads = new Array(width * height).fill(0);
     const colorNames = ["transparent", "blue", "green", "yellow", "orange", "red", "purple"];
     const colorsUsed = new Array(colorNames.length - 1).fill(0);
 
@@ -13,6 +14,7 @@ function getInitialState() {
 }
 
 const states = ref([getInitialState()]);
+const stateUpdateCallbacks = [syncStyle];
 
 let pointerIsDown = false;
 
@@ -30,12 +32,18 @@ function pointerleave() {
     pointerIsDown = false;
 };
 
+function runStateUpdateCallbacks() {
+    for(const callback of stateUpdateCallbacks) {
+	callback();
+    }
+}
 
 function setState(updater) {
     const state = states.value[states.value.length - 1];
     const newState = copy(state);
     updater(newState);
     states.value.push(newState);
+    runStateUpdateCallbacks();
 }
 
 function shallowCopy(state) {
@@ -63,7 +71,7 @@ function clickBead(index) {
 	colorsUsed[color - 1] = Math.max(0, colorsUsed[color - 1] - 1);
 
 	color++;
-	color = color % colorsUsed.length;
+	color = color % (colorsUsed.length + 1);
 	beads[index] = color;
 	colorsUsed[color - 1]++;
     });
@@ -81,6 +89,7 @@ function clear() {
 function undo() {
     if(canUndo()) {
 	states.value.pop();
+	runStateUpdateCallbacks();
     }
 }
 
@@ -105,8 +114,48 @@ function getColorsUsed() {
     return getState()["colorsUsed"];
 }
 
+function getWidth() {
+    return getState()["width"];
+}
+
+function getHeight() {
+    return getState()["height"];
+}
+
+function setWidth(event) {
+    const width = +event.target.value;
+    setState((state) => {
+	const previousBeads = shallowCopy(state.beads);
+	const previous = state.width;
+	state.width = width;
+	state.beads.length = state.width * state.height;
+	state.beads.fill(0);
+	for(let y = 0; y < state.height; y++) {
+	    for(let x = 0; x < Math.min(previous, state.width); x++) {
+		state.beads[x + (y * state.width)] = previousBeads[x + (y * previous)];
+	    }
+	}
+    });
+}
+
+function setHeight() {
+    const height = +event.target.value;
+    setState((state) => {
+	state.height = height;
+	state.beads.length = state.width * state.height;
+    });
+}
+
+function syncStyle() {
+    const {height, width} = getState();
+    const style = document.body.style;
+    style.setProperty('--width', width);
+    style.setProperty('--height', height);
+}
+
 export default {
     setup() {
-	return {getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, undo, canUndo};
+	runStateUpdateCallbacks();
+	return {getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, undo, canUndo, getWidth, getHeight, setWidth, setHeight};
     }
 }

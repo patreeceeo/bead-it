@@ -2,8 +2,6 @@
 }
 
 #canvas {
-    --width: 10;
-    --height: 17;
     --button-width: 1rem;
     --button-height: 1rem;
     display: flex;
