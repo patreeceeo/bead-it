@@ -1,6 +1,19 @@
-<script lang="ts">
-    export { default } from "./BeadDesigner.ts";
+<script lang="ts" setup>
+    import Bead from "./Bead.vue";
+    import {runStateUpdateCallbacks, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, undo, canUndo, getWidth, getHeight, setWidth, setHeight} from "../state.ts";
+    runStateUpdateCallbacks();
 </script>
+
+<style scoped>
+#canvas {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: balance;
+
+    width: calc(var(--width) * var(--button-width));
+    height: calc(var(--height) * var(--button-height));
+}
+</style>
 
 
 <template>
@@ -13,15 +26,12 @@
     <button @click="clear">clear</button>
     <button @click="undo" :disabled="!canUndo()">undo</button>
     <section id="canvas" @pointerdown="pointerdown" @pointerleave="pointerleave" @pointerup="pointerleave">
-	<div class="bead" v-for="(bead, index) in getBeads()"
-	    :style="`background-color: ${getColorName(bead)}`" @pointerover="pointerover(index)">
-	</div>
+	<Bead v-for="(bead, index) in getBeads()" :color-code="getColorName(bead)" @pointerover="pointerover(index)"/>
     </section>
     <table>
 	<tr>
 	    <td v-for="(count, index) in getColorsUsed()">
-		<div class="bead" :style="`background-color: ${getColorName(index + 1)}`" @pointerover="pointerover(index)">
-		</div>
+		<Bead :color-code="getColorName(index + 1)" />
 	    </td>
 	</tr>
 	<tr>

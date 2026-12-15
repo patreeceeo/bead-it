@@ -152,9 +152,4 @@ function syncStyle() {
     style.setProperty('--height', height);
 }
 
-export default {
-    setup() {
-	runStateUpdateCallbacks();
-	return {getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, undo, canUndo, getWidth, getHeight, setWidth, setHeight};
-    }
-}
+export {runStateUpdateCallbacks, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, undo, canUndo, getWidth, getHeight, setWidth, setHeight};

@@ -3,25 +3,5 @@
     --button-height: 1rem;
 }
 
-#canvas {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: balance;
-    place-content: center;
-    place-items: center;
-    flex-grow: 1;
 
-    width: calc(var(--width) * var(--button-width));
-    height: calc(var(--height) * var(--button-height));
-
-}
-
-.bead {
-    width: var(--button-width);
-    height: var(--button-height);
-
-    outline: 1px dotted grey;
-
-    user-select: none;
-}
 
