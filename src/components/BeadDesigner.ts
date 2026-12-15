@@ -3,7 +3,7 @@ import { ref } from 'vue'
 function getInitialState() {
     const width = 10;
     const height = 17;
-    const beads = new Array(width * height).fill(0);
+    const beads = new Array(width * height);
     const colorNames = ["transparent", "blue", "green", "yellow", "orange", "red", "purple"];
     const colorsUsed = new Array(colorNames.length - 1).fill(0);
 
@@ -66,7 +66,7 @@ function copy(state) {
 function clickBead(index) {
     setState((state) => {
 	const {beads, colorsUsed} = state;
-	let color = beads[index];
+	let color = beads[index] ?? 0;
 	colorsUsed[color - 1] = Math.max(0, colorsUsed[color - 1] - 1);
 
 	color++;
@@ -124,14 +124,14 @@ function getHeight() {
 function setWidth(event) {
     const width = +event.target.value;
     setState((state) => {
-	const previousBeads = shallowCopy(state.beads);
+	const {beads} = state;
+	const previousBeads = shallowCopy(beads);
 	const previous = state.width;
 	state.width = width;
-	state.beads.length = state.width * state.height;
-	state.beads.fill(0);
+	beads.length = state.width * state.height;
 	for(let y = 0; y < state.height; y++) {
 	    for(let x = 0; x < Math.min(previous, state.width); x++) {
-		state.beads[x + (y * state.width)] = previousBeads[x + (y * previous)];
+		beads[x + (y * state.width)] = previousBeads[x + (y * previous)];
 	    }
 	}
     });
