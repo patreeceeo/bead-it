@@ -1,44 +1,112 @@
 import { ref } from 'vue'
 
-const width = 10;
-const height = 17;
-const beads = ref(new Array(height * width).fill(0));
-const MAX_COLORS = 7;
-const colors_used = ref(new Array(MAX_COLORS - 1).fill(0));
-const color_names = ["transparent", "blue", "green", "yellow", "orange", "red", "purple"];
-let _pointerdown = false;
+function getInitialState() {
+    const width = 10;
+    const height = 17;
+    const beads = new Array(height * width).fill(0);
+    const colorNames = ["transparent", "blue", "green", "yellow", "orange", "red", "purple"];
+    const colorsUsed = new Array(colorNames.length - 1).fill(0);
+
+    return {
+	width, height, beads, colorNames, colorsUsed
+    };
+}
+
+const states = ref([getInitialState()]);
+
+let pointerIsDown = false;
 
 function pointerdown() {
-    _pointerdown = true;
+    pointerIsDown = true;
 }
 
 function pointerover(index) {
-    if(_pointerdown) {
+    if(pointerIsDown) {
 	clickBead(index);
     }
 }
 
 function pointerleave() {
-    _pointerdown = false;
+    pointerIsDown = false;
 };
 
+
+function setState(updater) {
+    const state = states.value[states.value.length - 1];
+    const newState = copy(state);
+    updater(newState);
+    states.value.push(newState);
+}
+
+function shallowCopy(state) {
+    if(Array.isArray(state)) {
+	return [...state];
+    }
+    return {...state};
+}
+
+function copy(state) {
+    const newState = shallowCopy(state);
+    for(const key in state) {
+	const value = state[key];
+	if(typeof value === "object") {
+	    newState[key] = copy(value);
+	}
+    }
+    return newState;
+}
+
 function clickBead(index) {
-    let v = beads.value[index]
-    colors_used.value[v - 1] = Math.max(0, colors_used.value[v - 1] - 1);
-    v++;
-    v = v % MAX_COLORS;
-    beads.value[index] = v;
-    colors_used.value[v - 1]++;
+    setState((state) => {
+	const {beads, colorsUsed} = state;
+	let color = beads[index];
+	colorsUsed[color - 1] = Math.max(0, colorsUsed[color - 1] - 1);
+
+	color++;
+	color = color % colorsUsed.length;
+	beads[index] = color;
+	colorsUsed[color - 1]++;
+    });
 }
 
 function clear() {
-    for(const i in beads.value) {
-	beads.value[i] = 0;
+    setState((state) => {
+	const {beads} = state;
+	for(const i in beads) {
+	    beads[i] = 0;
+	}
+    })
+}
+
+function undo() {
+    if(canUndo()) {
+	states.value.pop();
     }
+}
+
+function canUndo() {
+    return states.value.length > 1;
+}
+
+function getState() {
+    return states.value[states.value.length - 1];
+}
+
+function getColorName(colorIndex) {
+    const {colorNames, beads} = getState();
+    return colorNames[colorIndex];
+}
+
+function getBeads() {
+    return getState()["beads"];
+}
+
+function getColorsUsed() {
+    return getState()["colorsUsed"];
 }
 
 export default {
     setup() {
-	return {beads, colors_used, color_names, pointerdown, pointerover, pointerleave, clear};
+	return {getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, undo, canUndo};
     }
 }
