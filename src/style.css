@@ -1,9 +1,9 @@
 :root {
+    --button-width: 1rem;
+    --button-height: 1rem;
 }
 
 #canvas {
-    --button-width: 1rem;
-    --button-height: 1rem;
     display: flex;
     flex-direction: row;
     flex-wrap: balance;
@@ -14,13 +14,14 @@
     width: calc(var(--width) * var(--button-width));
     height: calc(var(--height) * var(--button-height));
 
-    .bead {
-	width: var(--button-width);
-	height: var(--button-height);
+}
 
-	outline: 1px dotted grey;
+.bead {
+    width: var(--button-width);
+    height: var(--button-height);
 
-	user-select: none;
-    }
+    outline: 1px dotted grey;
+
+    user-select: none;
 }
 

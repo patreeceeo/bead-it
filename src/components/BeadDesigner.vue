@@ -13,14 +13,15 @@
     <button @click="clear">clear</button>
     <button @click="undo" :disabled="!canUndo()">undo</button>
     <section id="canvas" @pointerdown="pointerdown" @pointerleave="pointerleave" @pointerup="pointerleave">
-	<div class="bead" v-for="(bead, index) in getBeads()" type="button"
+	<div class="bead" v-for="(bead, index) in getBeads()"
 	    :style="`background-color: ${getColorName(bead)}`" @pointerover="pointerover(index)">
 	</div>
     </section>
     <table>
 	<tr>
 	    <td v-for="(count, index) in getColorsUsed()">
-		{{getColorName(index + 1)}}
+		<div class="bead" :style="`background-color: ${getColorName(index + 1)}`" @pointerover="pointerover(index)">
+		</div>
 	    </td>
 	</tr>
 	<tr>

@@ -1,4 +1,3 @@
-import { setSyntheticLeadingComments } from 'typescript';
 import { ref } from 'vue'
 
 function getInitialState() {
