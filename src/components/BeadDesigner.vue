@@ -10,8 +10,8 @@
     flex-direction: row;
     flex-wrap: balance;
 
-    width: calc(var(--width) * var(--button-width));
-    height: calc(var(--height) * var(--button-height));
+    width: calc(var(--width) * var(--bead-width));
+    height: calc(var(--height) * var(--bead-height));
 }
 </style>
 
@@ -32,12 +32,9 @@
 	<tbody>
 	    <tr>
 		<td v-for="(count, index) in getColorsUsed()">
-		    <Bead :color-code="getColorName(index + 1)" />
-		</td>
-	    </tr>
-	    <tr>
-		<td v-for="(count, index) in getColorsUsed()">
-		    {{count}}
+		    <Bead :color-code="getColorName(index + 1)">
+			&times;{{count}}
+		    </Bead>
 		</td>
 	    </tr>
 	</tbody>

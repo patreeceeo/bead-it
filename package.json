@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "colorjs.io": "^0.7.1",
     "vue": "^3.5.46"
   },
   "devDependencies": {
