@@ -81,11 +81,14 @@ function copy(state) {
 function clickBead(index) {
     setState((state) => {
 	const {beads, colorsUsed} = state;
-	let color = beads[index] ?? 0;
-	colorsUsed[color - 1] = Math.max(0, colorsUsed[color - 1] - 1);
+	const previousColor = beads[index] ?? 0;
+	const newColor = primaryColor.value;
+	if(previousColor > 0) {
+	    colorsUsed[previousColor - 1] = Math.max(0, colorsUsed[previousColor - 1] - 1);
+	}
 
-	beads[index] = primaryColor.value;
-	colorsUsed[color - 1]++;
+	beads[index] = newColor;
+	colorsUsed[newColor - 1]++;
     });
 }
 
