@@ -9,4 +9,7 @@ export default defineConfig({
 	apply: 'serve',
     },
     plugins: [vue({ template: { compilerOptions: { isCustomElement: tag => tag.includes("-") } } })],
+    build: {
+	cssMinify: 'esbuild'
+    }
 })
