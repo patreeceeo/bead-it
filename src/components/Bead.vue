@@ -7,6 +7,7 @@
 .bead {
     width: var(--button-width);
     height: var(--button-height);
+    border-radius: calc(var(--button-width) / 3);
 
     outline: 1px dotted grey;
 
