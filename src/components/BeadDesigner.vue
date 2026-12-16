@@ -29,15 +29,17 @@
 	<Bead v-for="(bead, index) in getBeads()" :color-code="getColorName(bead)" @pointerover="pointerover(index)"/>
     </section>
     <table>
-	<tr>
-	    <td v-for="(count, index) in getColorsUsed()">
-		<Bead :color-code="getColorName(index + 1)" />
-	    </td>
-	</tr>
-	<tr>
-	    <td v-for="(count, index) in getColorsUsed()">
-		{{count}}
-	    </td>
-	</tr>
+	<tbody>
+	    <tr>
+		<td v-for="(count, index) in getColorsUsed()">
+		    <Bead :color-code="getColorName(index + 1)" />
+		</td>
+	    </tr>
+	    <tr>
+		<td v-for="(count, index) in getColorsUsed()">
+		    {{count}}
+		</td>
+	    </tr>
+	</tbody>
     </table>
 </template>
