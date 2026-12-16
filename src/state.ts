@@ -16,17 +16,6 @@ const states = ref([getInitialState()]);
 const stateUpdateCallbacks = [syncStyle];
 
 let pointerIsDown = false;
-
-let primaryColor = ref(0);
-
-function getPrimaryColor() {
-    return primaryColor.value;
-}
-
-function setPrimaryColor(color) {
-    primaryColor.value = color;
-}
-
 function pointerdown() {
     pointerIsDown = true;
 }
@@ -40,6 +29,22 @@ function pointerover(index) {
 function pointerleave() {
     pointerIsDown = false;
 };
+
+let primaryColor = ref(0);
+function getPrimaryColor() {
+    return primaryColor.value;
+}
+
+function setPrimaryColor(color) {
+    primaryColor.value = color;
+}
+
+function replaceColor(color, colorCode) {
+    setState((state) => {
+	state.colorNames[color] = colorCode;
+    });
+}
+
 
 function runStateUpdateCallbacks() {
     for(const callback of stateUpdateCallbacks) {
@@ -160,4 +165,4 @@ function syncStyle() {
     style.setProperty('--height', height);
 }
 
-export {runStateUpdateCallbacks, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, undo, canUndo, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor};
+export {runStateUpdateCallbacks, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, undo, canUndo, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor};

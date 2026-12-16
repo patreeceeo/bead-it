@@ -1,9 +1,16 @@
 <script lang="ts" setup>
     import {ref} from "vue";
+    import "color-elements/color-picker";
     import Bead from "./Bead.vue";
-    import {runStateUpdateCallbacks, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, undo, canUndo, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor} from "../state.ts";
+    import {runStateUpdateCallbacks, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, undo, canUndo, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor} from "../state.ts";
     runStateUpdateCallbacks();
     const colorPickerDialog = ref();
+    const colorPicker = ref();
+
+    function confirmPickedColor() {
+	colorPickerDialog.value.close();
+	replaceColor(getPrimaryColor(), colorPicker.value.color.toString({format: "hex"}));
+    }
 </script>
 
 <style scoped>
@@ -41,7 +48,7 @@
 	    <tbody>
 		<tr>
 		    <td>
-			<Bead :color-code="getColorName(getPrimaryColor())" @click="colorPickerDialog.showModal()">P</Bead>
+			<Bead :color-code="getColorName(getPrimaryColor())" @click="getPrimaryColor() > 0 && colorPickerDialog.showModal()">P</Bead>
 		    </td>
 		    <td v-for="(count, index) in getColorsUsed()">
 			<Bead :color-code="getColorName(index + 1)" @click="setPrimaryColor(index + 1)">
@@ -56,7 +63,7 @@
 	<Bead v-for="(bead, index) in getBeads()" :color-code="getColorName(bead)" @pointerover="pointerover(index)"/>
     </section>
     <dialog ref="colorPickerDialog">
-	(color picker here)
-	<button @click="colorPickerDialog.close()">oki</button>
+	<color-picker ref="colorPicker" v-if="getPrimaryColor() > 0" :color="getColorName(getPrimaryColor())"></color-picker>
+	<button @click="confirmPickedColor()">okie</button>
     </dialog>
 </template>
