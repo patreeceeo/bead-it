@@ -117,7 +117,7 @@ function getState() {
 }
 
 function getColorName(colorIndex) {
-    const {colorNames, beads} = getState();
+    const {colorNames} = getState();
     return colorNames[colorIndex];
 }
 
@@ -153,7 +153,9 @@ function setWidth(event) {
     });
 }
 
-function setHeight() {
+function setHeight(event) {
+    if(event?.target === null) return;
+
     const height = +event.target.value;
     setState((state) => {
 	state.height = height;
@@ -164,8 +166,8 @@ function setHeight() {
 function syncStyle() {
     const {height, width} = getState();
     const style = document.body.style;
-    style.setProperty('--width', width);
-    style.setProperty('--height', height);
+    style.setProperty('--width', "" + width);
+    style.setProperty('--height', "" + height);
 }
 
 export {runStateUpdateCallbacks, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, undo, canUndo, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor};
