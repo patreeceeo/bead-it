@@ -1,7 +1,9 @@
 <script lang="ts" setup>
+    import {ref} from "vue";
     import Bead from "./Bead.vue";
-    import {runStateUpdateCallbacks, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, undo, canUndo, getWidth, getHeight, setWidth, setHeight} from "../state.ts";
+    import {runStateUpdateCallbacks, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, undo, canUndo, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor} from "../state.ts";
     runStateUpdateCallbacks();
+    const colorPickerDialog = ref();
 </script>
 
 <style scoped>
@@ -21,6 +23,7 @@
     outline: 1px dotted gray;
     padding: 0.25rem;
 }
+
 </style>
 
 
@@ -34,11 +37,14 @@
 	</div>
 	<button @click="clear">clear</button>
 	<button @click="undo" :disabled="!canUndo()">undo</button>
-	<table>
+	<table id="colorPalette">
 	    <tbody>
 		<tr>
+		    <td>
+			<Bead :color-code="getColorName(getPrimaryColor())" @click="colorPickerDialog.showModal()">P</Bead>
+		    </td>
 		    <td v-for="(count, index) in getColorsUsed()">
-			<Bead :color-code="getColorName(index + 1)">
+			<Bead :color-code="getColorName(index + 1)" @click="setPrimaryColor(index + 1)">
 			&times;{{count}}
 			</Bead>
 		    </td>
@@ -49,4 +55,8 @@
     <section id="canvas" @pointerdown="pointerdown" @pointerleave="pointerleave" @pointerup="pointerleave">
 	<Bead v-for="(bead, index) in getBeads()" :color-code="getColorName(bead)" @pointerover="pointerover(index)"/>
     </section>
+    <dialog ref="colorPickerDialog">
+	(color picker here)
+	<button @click="colorPickerDialog.close()">oki</button>
+    </dialog>
 </template>

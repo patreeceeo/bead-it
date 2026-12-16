@@ -17,6 +17,16 @@ const stateUpdateCallbacks = [syncStyle];
 
 let pointerIsDown = false;
 
+let primaryColor = ref(0);
+
+function getPrimaryColor() {
+    return primaryColor.value;
+}
+
+function setPrimaryColor(color) {
+    primaryColor.value = color;
+}
+
 function pointerdown() {
     pointerIsDown = true;
 }
@@ -69,9 +79,7 @@ function clickBead(index) {
 	let color = beads[index] ?? 0;
 	colorsUsed[color - 1] = Math.max(0, colorsUsed[color - 1] - 1);
 
-	color++;
-	color = color % (colorsUsed.length + 1);
-	beads[index] = color;
+	beads[index] = primaryColor.value;
 	colorsUsed[color - 1]++;
     });
 }
@@ -152,4 +160,4 @@ function syncStyle() {
     style.setProperty('--height', height);
 }
 
-export {runStateUpdateCallbacks, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, undo, canUndo, getWidth, getHeight, setWidth, setHeight};
+export {runStateUpdateCallbacks, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, undo, canUndo, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor};
