@@ -3,7 +3,7 @@ import { ref } from 'vue'
 function getInitialState() {
     const width = 10;
     const height = 17;
-    const beads = new Array(width * height);
+    const beads = new Array(width * height).fill(0);
     const colorNames = ["transparent", "blue", "green", "yellow", "orange", "red", "purple"];
     const colorsUsed = new Array(colorNames.length - 1).fill(0);
 
@@ -118,7 +118,7 @@ function getState() {
 
 function getColorName(colorIndex) {
     const {colorNames} = getState();
-    return colorNames[colorIndex];
+    return colorNames[colorIndex ?? 0];
 }
 
 function getBeads() {

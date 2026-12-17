@@ -13,7 +13,6 @@
 	const whiteContrast = color.contrast(white, "APCA"), blackContrast = color.contrast(black, "APCA");
 	return Math.abs(whiteContrast) > Math.abs(blackContrast);
     }
-
 </script>
 <style scoped>
 .bead {
