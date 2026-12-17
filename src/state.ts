@@ -155,16 +155,17 @@ function getHeight() {
 }
 
 function setWidth(event) {
-    const width = +event.target.value;
+    const newWidth = +event.target.value;
     setState((state) => {
 	const {beads} = state;
 	const previousBeads = shallowCopy(beads);
-	const previous = state.width;
-	state.width = width;
-	beads.length = state.width * state.height;
+	const previousWidth = state.width;
+	state.width = newWidth;
+	state.beads.length = state.height * newWidth;
 	for(let y = 0; y < state.height; y++) {
-	    for(let x = 0; x < Math.min(previous, state.width); x++) {
-		beads[x + (y * state.width)] = previousBeads[x + (y * previous)];
+	    for(let x = 0; x < newWidth; x++) {
+		const colorCode = previousBeads[x + (y * previousWidth)];
+		beads[x + (y * state.width)] = colorCode;
 	    }
 	}
     });
