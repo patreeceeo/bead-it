@@ -64,13 +64,13 @@ function setState(updater) {
     const state = states.value[states.value.length - 1];
     const newState = copy(state);
 
+    stateUpdateWasCancelled = false;
     updater(newState, updaterOptions);
 
     if(stateUpdateWasCancelled) return;
 
     states.value.push(newState);
     runStateUpdateCallbacks();
-    stateUpdateWasCancelled = false;
 }
 
 function shallowCopy(state) {
