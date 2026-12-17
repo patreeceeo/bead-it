@@ -40,7 +40,8 @@ function setPrimaryColor(color) {
 }
 
 function replaceColor(color, colorCode) {
-    setState((state) => {
+    setState((state, options) => {
+	if(state.colorNames[color] === colorCode) options.cancel();
 	state.colorNames[color] = colorCode;
     });
 }
@@ -52,12 +53,24 @@ function runStateUpdateCallbacks() {
     }
 }
 
+let stateUpdateWasCancelled = false;
+const updaterOptions = Object.freeze({
+    cancel() {
+	stateUpdateWasCancelled = true;
+    }
+});
+
 function setState(updater) {
     const state = states.value[states.value.length - 1];
     const newState = copy(state);
-    updater(newState);
+
+    updater(newState, updaterOptions);
+
+    if(stateUpdateWasCancelled) return;
+
     states.value.push(newState);
     runStateUpdateCallbacks();
+    stateUpdateWasCancelled = false;
 }
 
 function shallowCopy(state) {
@@ -79,10 +92,14 @@ function copy(state) {
 }
 
 function clickBead(index) {
-    setState((state) => {
+    setState((state, options) => {
 	const {beads, colorsUsed} = state;
 	const previousColor = beads[index] ?? 0;
 	const newColor = primaryColor.value;
+	if(newColor === previousColor) {
+	    options.cancel();
+	    return;
+	}
 	if(previousColor > 0) {
 	    colorsUsed[previousColor - 1] = Math.max(0, colorsUsed[previousColor - 1] - 1);
 	}
