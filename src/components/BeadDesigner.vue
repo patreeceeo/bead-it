@@ -17,7 +17,7 @@
 #canvas {
     display: flex;
     flex-direction: row;
-    flex-wrap: balance;
+    flex-wrap: wrap;
 
     width: calc(var(--width) * var(--bead-width));
     height: calc(var(--height) * var(--bead-height));
