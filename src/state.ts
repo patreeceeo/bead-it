@@ -46,6 +46,15 @@ function setPrimaryColor(color) {
     primaryColor.value = color;
 }
 
+let useVisualSeparationOfBeadGroups = ref(true);
+function shouldUseVisualSeparationOfBeadGroups() {
+    return useVisualSeparationOfBeadGroups.value;
+}
+
+function setUseVisualSeparationOfBeadGroups(value) {
+    useVisualSeparationOfBeadGroups.value = value;
+}
+
 function replaceColor(color, colorCode) {
     setState((state, options) => {
 	if(state.colorNames[color] === colorCode) options.cancel();
@@ -132,4 +141,4 @@ function syncStyle() {
     style.setProperty('--height', "" + height);
 }
 
-export {getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor};
+export {getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor, shouldUseVisualSeparationOfBeadGroups, setUseVisualSeparationOfBeadGroups};

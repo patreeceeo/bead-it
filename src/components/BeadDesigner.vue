@@ -3,19 +3,31 @@
     import Bead from "./Bead.vue";
     import ColorPickerDialog from "./ColorPickerDialog.vue";
     import {undo, canUndo } from "../lib/state.ts";
-    import {getNumberFromEventTarget} from "../lib/domEvent.ts";
-    import {getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor} from "../state.ts";
+    import {getNumberFromEventTarget, getBooleanFromEventTarget} from "../lib/domEvent.ts";
+    import {getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, shouldUseVisualSeparationOfBeadGroups, setUseVisualSeparationOfBeadGroups} from "../state.ts";
+    import {groupBeads} from "../viewHelpers.ts";
     const colorPickerDialog = ref();
 </script>
 
 <style scoped>
 #canvas {
     display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-direction: column;
 
     width: calc(var(--width) * var(--bead-width));
     height: calc(var(--height) * var(--bead-height));
+}
+
+.beadGroup {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+
+    &.visuallySeparate {
+	border-bottom: 2px solid CanvasText;
+	padding-top: calc(0.25rem - 2px);
+	padding-bottom: calc(0.25rem - 2px);
+    }
 }
 
 #toolbar {
@@ -37,6 +49,9 @@
 	</div>
 	    <label>height: <input type="number" @change="setHeight(getNumberFromEventTarget($event, getHeight()))" :value="getHeight()" min="0"/></label>
 	</div>
+	<div>
+	    <label>Visually separate bead rows: <input type="checkbox" :checked="shouldUseVisualSeparationOfBeadGroups()" @change="setUseVisualSeparationOfBeadGroups(getBooleanFromEventTarget($event))"></label>
+	</div>
 	<button @click="clear">clear</button>
 	<button @click="undo" :disabled="!canUndo()">undo</button>
 	<table id="colorPalette">
@@ -55,7 +70,9 @@
 	</table>
     </div>
     <section id="canvas" @pointerleave="pointerleave" @pointerup="pointerleave">
-	<Bead v-for="(bead, index) in getBeads()" :color-code="getColorName(bead)" @pointerover="pointerover(index)" @pointerdown="pointerdown(index)"/>
+	<div :class="{beadGroup: true, visuallySeparate: shouldUseVisualSeparationOfBeadGroups()}" v-for="group in groupBeads(getBeads(), getWidth())">
+	<Bead v-for="(bead, index) in group.beads" :color-code="getColorName(bead)" @pointerover="pointerover(index + group.startIndex)" @pointerdown="pointerdown(index + group.startIndex)"/>
+	</div>
     </section>
     <ColorPickerDialog ref="colorPickerDialog" />
 </template>

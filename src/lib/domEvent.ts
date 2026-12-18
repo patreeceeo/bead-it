@@ -8,4 +8,12 @@ function getNumberFromEventTarget(event?: Event, fallback = 0) {
     return +event.target.value;
 }
 
-export {getNumberFromEventTarget};
+function getBooleanFromEventTarget(event?: Event, fallback = false) {
+    if(!event || !event?.target) return fallback;
+
+    if(!("checked" in event.target) || typeof event.target.checked !== "boolean") return fallback;
+
+    return event.target.checked;
+}
+
+export {getNumberFromEventTarget, getBooleanFromEventTarget};
