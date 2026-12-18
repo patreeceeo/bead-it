@@ -127,7 +127,7 @@ function setHeight(height: number) {
 
 function syncStyle() {
     const {height, width} = getState();
-    const style = document.body.style;
+    const style = document.body.parentElement.style;
     style.setProperty('--width', "" + width);
     style.setProperty('--height', "" + height);
 }
