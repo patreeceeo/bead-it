@@ -2,10 +2,6 @@ import { ref } from 'vue'
 import {initialize, getState, setState, addStateUpdateCallback} from "./lib/state.ts"
 import {shallowCopy} from "./lib/dataFns.ts"
 
-initialize(getInitialState());
-
-addStateUpdateCallback(syncStyle);
-
 type State = ReturnType<typeof getInitialState>;
 
 function getInitialState() {
@@ -134,11 +130,4 @@ function setHeight(height: number) {
     });
 }
 
-function syncStyle() {
-    const {height, width} = getState();
-    const style = document.body.parentElement.style;
-    style.setProperty('--width', "" + width);
-    style.setProperty('--height', "" + height);
-}
-
-export {getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor, shouldUseVisualSeparationOfBeadGroups, setUseVisualSeparationOfBeadGroups};
+export {getInitialState, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor, shouldUseVisualSeparationOfBeadGroups, setUseVisualSeparationOfBeadGroups};

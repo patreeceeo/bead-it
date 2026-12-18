@@ -13,4 +13,10 @@ function groupBeads(beads, width) {
     return result;
 }
 
-export {groupBeads};
+function syncStyle(width, height) {
+    const style = document.body.parentElement.style;
+    style.setProperty('--width', "" + width);
+    style.setProperty('--height', "" + height);
+}
+
+export {groupBeads, syncStyle};
