@@ -50,7 +50,7 @@
 	    <label>height: <input type="number" @change="setHeight(getNumberFromEventTarget($event, getHeight()))" :value="getHeight()" min="0"/></label>
 	</div>
 	<div>
-	    <label>Visually separate bead rows: <input type="checkbox" :checked="shouldUseVisualSeparationOfBeadGroups()" @change="setUseVisualSeparationOfBeadGroups(getBooleanFromEventTarget($event))"></label>
+	    <label>Visually separate rows: <input type="checkbox" :checked="shouldUseVisualSeparationOfBeadGroups()" @change="setUseVisualSeparationOfBeadGroups(getBooleanFromEventTarget($event))"></label>
 	</div>
 	<button @click="clear">clear</button>
 	<button @click="undo" :disabled="!canUndo()">undo</button>
