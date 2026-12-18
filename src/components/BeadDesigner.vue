@@ -2,10 +2,9 @@
     import {ref} from "vue";
     import Bead from "./Bead.vue";
     import ColorPickerDialog from "./ColorPickerDialog.vue";
-    import {runStateUpdateCallbacks, undo, canUndo } from "../lib/state.ts";
+    import {undo, canUndo } from "../lib/state.ts";
     import {getNumberFromEventTarget} from "../lib/domEvent.ts";
     import {getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor} from "../state.ts";
-    runStateUpdateCallbacks();
     const colorPickerDialog = ref();
 </script>
 
