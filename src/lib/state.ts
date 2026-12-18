@@ -1,8 +1,8 @@
 import { ref } from 'vue'
 import { copy, shallowCopy } from "./dataFns.ts";
 
-const stateUpdateCallbacks = [];
-const states = ref([]);
+const stateUpdateCallbacks = [] as (()=>void)[];
+const states = ref([] as any[]);
 let stateUpdateWasCancelled = false;
 
 function initialize(initialState) {

@@ -3,6 +3,7 @@
     import "color-elements/color-picker";
     import Bead from "./Bead.vue";
     import {runStateUpdateCallbacks, undo, canUndo } from "../lib/state.ts";
+    import {getNumberFromEventTarget} from "../lib/domEvent.ts";
     import {getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor} from "../state.ts";
     runStateUpdateCallbacks();
     const colorPickerDialog = ref();
@@ -38,10 +39,10 @@
 <template>
     <div id="toolbar">
 	<div>
-	    <label>width: <input type="number" @change="setWidth(+$event.target.value)" :value="getWidth()" min="0"/></label>
+	    <label>width: <input type="number" @change="setWidth(getNumberFromEventTarget($event, getWidth()))" :value="getWidth()" min="0"/></label>
 	<div>
 	</div>
-	    <label>height: <input type="number" @change="setHeight(+$event.target.value)" :value="getHeight()" min="0"/></label>
+	    <label>height: <input type="number" @change="setHeight(getNumberFromEventTarget($event, getHeight()))" :value="getHeight()" min="0"/></label>
 	</div>
 	<button @click="clear">clear</button>
 	<button @click="undo" :disabled="!canUndo()">undo</button>

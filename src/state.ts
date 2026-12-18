@@ -6,6 +6,8 @@ initialize(getInitialState());
 
 addStateUpdateCallback(syncStyle);
 
+type State = ReturnType<typeof getInitialState>;
+
 function getInitialState() {
     const width = 10;
     const height = 17;
@@ -83,19 +85,19 @@ function getColorName(colorIndex) {
     return colorNames[colorIndex ?? 0];
 }
 
-function getBeads() {
+function getBeads(): State["beads"] {
     return getState()["beads"];
 }
 
-function getColorsUsed() {
+function getColorsUsed(): State["colorsUsed"] {
     return getState()["colorsUsed"];
 }
 
-function getWidth() {
+function getWidth(): number {
     return getState()["width"];
 }
 
-function getHeight() {
+function getHeight(): number {
     return getState()["height"];
 }
 
