@@ -1,7 +1,10 @@
+interface BeadGroup {
+    beads: number[],
+    startIndex: number
+}
 
-
-function groupBeads(beads, width) {
-    const result = [];
+function groupBeads(beads, width): BeadGroup[] {
+    const result = [] as BeadGroup[];
 
     for(let i = 0; i < beads.length; i += width * 2) {
 	result.push({
@@ -14,7 +17,7 @@ function groupBeads(beads, width) {
 }
 
 function syncStyle(width, height) {
-    const style = document.body.parentElement.style;
+    const style = document.body.parentElement!.style;
     style.setProperty('--width', "" + width);
     style.setProperty('--height', "" + height);
 }

@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import {initialize, getState, setState, addStateUpdateCallback} from "./lib/state.ts"
+import {getState, setState} from "./lib/state.ts"
 import {shallowCopy} from "./lib/dataFns.ts"
 
 type State = ReturnType<typeof getInitialState>;
