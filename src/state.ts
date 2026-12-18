@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import {initialize, getState, setState, addStateUpdateCallback} from "./lib/state.ts"
+import {initialize, getState, setState, addStateUpdateCallback, shallowCopy} from "./lib/state.ts"
 
 initialize(getInitialState());
 
@@ -98,8 +98,7 @@ function getHeight() {
     return getState()["height"];
 }
 
-function setWidth(event) {
-    const newWidth = +event.target.value;
+function setWidth(newWidth: number) {
     setState((state) => {
 	const {beads} = state;
 	const previousBeads = shallowCopy(beads);
@@ -115,10 +114,7 @@ function setWidth(event) {
     });
 }
 
-function setHeight(event) {
-    if(event?.target === null) return;
-
-    const height = +event.target.value;
+function setHeight(height: number) {
     setState((state) => {
 	state.height = height;
 	state.beads.length = state.width * state.height;

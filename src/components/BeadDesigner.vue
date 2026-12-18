@@ -38,10 +38,10 @@
 <template>
     <div id="toolbar">
 	<div>
-	    <label>width: <input type="number" @change="setWidth" :value="getWidth()" min="0"/></label>
+	    <label>width: <input type="number" @change="setWidth(+$event.target.value)" :value="getWidth()" min="0"/></label>
 	<div>
 	</div>
-	    <label>height: <input type="number" @change="setHeight" :value="getHeight()" min="0"/></label>
+	    <label>height: <input type="number" @change="setHeight(+$event.target.value)" :value="getHeight()" min="0"/></label>
 	</div>
 	<button @click="clear">clear</button>
 	<button @click="undo" :disabled="!canUndo()">undo</button>

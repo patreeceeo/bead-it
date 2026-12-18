@@ -70,4 +70,4 @@ function canUndo() {
     return states.value.length > 1;
 }
 
-export {initialize, getState, setState, addStateUpdateCallback, runStateUpdateCallbacks, undo, canUndo};
+export {initialize, getState, setState, addStateUpdateCallback, runStateUpdateCallbacks, undo, canUndo, shallowCopy};
