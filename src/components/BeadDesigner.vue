@@ -1,18 +1,12 @@
 <script lang="ts" setup>
     import {ref} from "vue";
-    import "color-elements/color-picker";
     import Bead from "./Bead.vue";
+    import ColorPickerDialog from "./ColorPickerDialog.vue";
     import {runStateUpdateCallbacks, undo, canUndo } from "../lib/state.ts";
     import {getNumberFromEventTarget} from "../lib/domEvent.ts";
-    import {getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor} from "../state.ts";
+    import {getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor} from "../state.ts";
     runStateUpdateCallbacks();
     const colorPickerDialog = ref();
-    const colorPicker = ref();
-
-    function confirmPickedColor() {
-	colorPickerDialog.value.close();
-	replaceColor(getPrimaryColor(), colorPicker.value.color.toString({format: "hex"}));
-    }
 </script>
 
 <style scoped>
@@ -64,8 +58,5 @@
     <section id="canvas" @pointerleave="pointerleave" @pointerup="pointerleave">
 	<Bead v-for="(bead, index) in getBeads()" :color-code="getColorName(bead)" @pointerover="pointerover(index)" @pointerdown="pointerdown(index)"/>
     </section>
-    <dialog ref="colorPickerDialog">
-	<color-picker ref="colorPicker" v-if="getPrimaryColor() > 0" :color="getColorName(getPrimaryColor())"></color-picker>
-	<button @click="confirmPickedColor()">okie</button>
-    </dialog>
+    <ColorPickerDialog ref="colorPickerDialog" />
 </template>
