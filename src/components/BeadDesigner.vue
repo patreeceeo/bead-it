@@ -61,8 +61,8 @@
 	    </tbody>
 	</table>
     </div>
-    <section id="canvas" @pointerdown="pointerdown" @pointerleave="pointerleave" @pointerup="pointerleave">
-	<Bead v-for="(bead, index) in getBeads()" :color-code="getColorName(bead)" @pointerover="pointerover(index)"/>
+    <section id="canvas" @pointerleave="pointerleave" @pointerup="pointerleave">
+	<Bead v-for="(bead, index) in getBeads()" :color-code="getColorName(bead)" @pointerover="pointerover(index)" @pointerdown="pointerdown(index)"/>
     </section>
     <dialog ref="colorPickerDialog">
 	<color-picker ref="colorPicker" v-if="getPrimaryColor() > 0" :color="getColorName(getPrimaryColor())"></color-picker>

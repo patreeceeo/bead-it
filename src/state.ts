@@ -22,13 +22,14 @@ function getInitialState() {
 
 
 let pointerIsDown = false;
-function pointerdown() {
+function pointerdown(index) {
     pointerIsDown = true;
+    setBead(index);
 }
 
 function pointerover(index) {
     if(pointerIsDown) {
-	clickBead(index);
+	setBead(index);
     }
 }
 
@@ -52,7 +53,7 @@ function replaceColor(color, colorCode) {
     });
 }
 
-function clickBead(index) {
+function setBead(index) {
     setState((state, options) => {
 	const {beads, colorsUsed} = state;
 	const previousColor = beads[index] ?? 0;
