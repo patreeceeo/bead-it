@@ -54,4 +54,12 @@ function canUndo() {
     return states.value.length > 1;
 }
 
-export {initialize, getState, setState, addStateUpdateCallback, runStateUpdateCallbacks, undo, canUndo, shallowCopy};
+function serialize() {
+    return JSON.stringify(states.value);
+}
+
+function deserialize(value) {
+    states.value = JSON.parse(value);
+}
+
+export {initialize, getState, setState, addStateUpdateCallback, runStateUpdateCallbacks, undo, canUndo, shallowCopy, serialize, deserialize};

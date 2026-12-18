@@ -130,4 +130,5 @@ function setHeight(height: number) {
     });
 }
 
+
 export {getInitialState, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor, shouldUseVisualSeparationOfBeadGroups, setUseVisualSeparationOfBeadGroups};
