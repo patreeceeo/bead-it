@@ -1,4 +1,9 @@
 import { ref } from 'vue'
+import {initialize, getState, setState, addStateUpdateCallback} from "./lib/state.ts"
+
+initialize(getInitialState());
+
+addStateUpdateCallback(syncStyle);
 
 function getInitialState() {
     const width = 10;
@@ -12,8 +17,6 @@ function getInitialState() {
     };
 }
 
-const states = ref([getInitialState()]);
-const stateUpdateCallbacks = [syncStyle];
 
 let pointerIsDown = false;
 function pointerdown() {
@@ -46,51 +49,6 @@ function replaceColor(color, colorCode) {
     });
 }
 
-
-function runStateUpdateCallbacks() {
-    for(const callback of stateUpdateCallbacks) {
-	callback();
-    }
-}
-
-let stateUpdateWasCancelled = false;
-const updaterOptions = Object.freeze({
-    cancel() {
-	stateUpdateWasCancelled = true;
-    }
-});
-
-function setState(updater) {
-    const state = states.value[states.value.length - 1];
-    const newState = copy(state);
-
-    stateUpdateWasCancelled = false;
-    updater(newState, updaterOptions);
-
-    if(stateUpdateWasCancelled) return;
-
-    states.value.push(newState);
-    runStateUpdateCallbacks();
-}
-
-function shallowCopy(state) {
-    if(Array.isArray(state)) {
-	return [...state];
-    }
-    return {...state};
-}
-
-function copy(state) {
-    const newState = shallowCopy(state);
-    for(const key in state) {
-	const value = state[key];
-	if(typeof value === "object") {
-	    newState[key] = copy(value);
-	}
-    }
-    return newState;
-}
-
 function clickBead(index) {
     setState((state, options) => {
 	const {beads, colorsUsed} = state;
@@ -118,20 +76,6 @@ function clear() {
     })
 }
 
-function undo() {
-    if(canUndo()) {
-	states.value.pop();
-	runStateUpdateCallbacks();
-    }
-}
-
-function canUndo() {
-    return states.value.length > 1;
-}
-
-function getState() {
-    return states.value[states.value.length - 1];
-}
 
 function getColorName(colorIndex) {
     const {colorNames} = getState();
@@ -188,4 +132,4 @@ function syncStyle() {
     style.setProperty('--height', "" + height);
 }
 
-export {runStateUpdateCallbacks, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, undo, canUndo, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor};
+export {getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor};
