@@ -33,7 +33,7 @@ function pointerleave() {
     pointerIsDown = false;
 };
 
-let primaryColor = ref(0);
+let primaryColor = ref(1);
 function getPrimaryColor() {
     return primaryColor.value;
 }

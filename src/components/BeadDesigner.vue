@@ -60,6 +60,9 @@
 		    <td>
 			<Bead :color-code="getColorName(getPrimaryColor())" @click="getPrimaryColor() > 0 && colorPickerDialog.showModal()">P</Bead>
 		    </td>
+		    <td>
+			<Bead color-code="transparent" @click="setPrimaryColor(0)">E</Bead>
+		    </td>
 		    <td v-for="(count, index) in getColorsUsed()">
 			<Bead :color-code="getColorName(index + 1)" @click="setPrimaryColor(index + 1)">
 			&times;{{count}}
