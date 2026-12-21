@@ -17,15 +17,13 @@
 </script>
 <style scoped>
 .bead {
-    --color: attr(x-color type(<color>));
-    --highlight-color: color-mix(in oklab, var(--color) 50%, white 50%);
-    --shadow-color: color-mix(in oklab, var(--color) 80%, black 20%);
+    --highlight-color: rgba(255, 255, 255, 0.5);
+    --shadow-color: rgba(0, 0, 0, 0.2);
     width: var(--bead-width);
     height: var(--bead-height);
     border-radius: calc(var(--bead-width) / 3);
     overflow: hidden;
 
-    background-color: var(--color);
     box-sizing: border-box;
 
     display: flex;
@@ -70,5 +68,5 @@
 }
 </style>
 <template>
-    <div :class="{bead: true, lightText: useLightText(colorCode), transparent: colorCode === 'transparent'}" :x-color="colorCode"><div class="effect"></div><div class="inner"><slot></slot></div></div>
+    <div :class="{bead: true, lightText: useLightText(colorCode), transparent: colorCode === 'transparent'}" :style="`background-color: ${colorCode};`"><div class="effect"></div><div class="inner"><slot></slot></div></div>
 </template>
