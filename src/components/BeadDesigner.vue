@@ -1,11 +1,13 @@
 <script lang="ts" setup>
     import {ref} from "vue";
     import Bead from "./Bead.vue";
+    import Button from "./Button.vue";
     import ColorPickerDialog from "./ColorPickerDialog.vue";
     import {undo, canUndo } from "../lib/state.ts";
     import {getNumberFromEventTarget, getBooleanFromEventTarget} from "../lib/domEvent.ts";
-    import {getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, shouldUseVisualSeparationOfBeadGroups, setUseVisualSeparationOfBeadGroups} from "../state.ts";
+    import {getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, inDesignMode, toggleDesignMode, restorePrimaryColor} from "../state.ts";
     import {groupBeads} from "../viewHelpers.ts";
+    import {Play, RotateCcwClock, MopSparkles, Eraser, Brush} from "@lucide/vue";
     const colorPickerDialog = ref();
 </script>
 
@@ -41,6 +43,10 @@
     padding: 0.25rem;
 }
 
+.button-group {
+    display: flex;
+}
+
 </style>
 
 
@@ -52,19 +58,18 @@
 	</div>
 	    <label>height: <input type="number" @change="setHeight(getNumberFromEventTarget($event, getHeight()))" :value="getHeight()" min="1"/></label>
 	</div>
-	<div>
-	    <label>Visually separate rows: <input type="checkbox" :checked="shouldUseVisualSeparationOfBeadGroups()" @change="setUseVisualSeparationOfBeadGroups(getBooleanFromEventTarget($event))"></label>
+	<div class="button-group">
+	<Button @click="toggleDesignMode" :class="{active: !inDesignMode()}" label="make"><Play size="1rem"/></Button>
+	<Button v-if="inDesignMode()" @click="clear" label="clear"><MopSparkles size="1rem"/></Button>
+	<Button v-if="inDesignMode()" @click="undo" :disabled="!canUndo()" label="undo"><RotateCcwClock size="1rem"/></Button>
+	<Button v-if="inDesignMode()" :class="{active: getPrimaryColor() !== 0}" @click="restorePrimaryColor" label="paint"><Brush size="1rem"/></Button>
+	<Button v-if="inDesignMode()" :class="{active: getPrimaryColor() === 0}" @click="setPrimaryColor(0)" label="erase"><Eraser size="1rem"/></Button>
 	</div>
-	<button @click="clear">clear</button>
-	<button @click="undo" :disabled="!canUndo()">undo</button>
-	<table id="colorPalette">
+	<table id="colorPalette" v-if="getPrimaryColor() !== 0">
 	    <tbody>
 		<tr>
-		    <td>
-			<Bead :color-code="getColorName(getPrimaryColor())" @click="getPrimaryColor() > 0 && colorPickerDialog.showModal()">P</Bead>
-		    </td>
-		    <td>
-			<Bead color-code="transparent" @click="setPrimaryColor(0)">E</Bead>
+		    <td v-if="inDesignMode()">
+			<Bead :color-code="getColorName(getPrimaryColor())" @click="getPrimaryColor() > 0 && colorPickerDialog.showModal()"><Brush size=".75rem"/></Bead>
 		    </td>
 		    <td v-for="(count, index) in getColorsUsed()">
 			<Bead :color-code="getColorName(index + 1)" @click="setPrimaryColor(index + 1)">
@@ -76,7 +81,7 @@
 	</table>
     </div>
     <section id="canvas" @pointerleave="pointerleave" @pointerup="pointerleave">
-	<div :class="{beadGroup: true, visuallySeparate: shouldUseVisualSeparationOfBeadGroups()}" v-for="group in groupBeads(getBeads(), getWidth())">
+	<div :class="{beadGroup: true, visuallySeparate: !inDesignMode()}" v-for="group in groupBeads(getBeads(), getWidth())">
 	<Bead v-for="(bead, index) in group.beads" :color-code="getColorName(bead)" @pointerover="pointerover(index + group.startIndex)" @pointerdown="pointerdown(index + group.startIndex)"/>
 	</div>
     </section>

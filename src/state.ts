@@ -34,11 +34,13 @@ function getInitialState() {
 let pointerIsDown = false;
 function pointerdown(index) {
     pointerIsDown = true;
-    setBead(index);
+    if(designMode.value) {
+	setBead(index);
+    }
 }
 
 function pointerover(index) {
-    if(pointerIsDown) {
+    if(pointerIsDown && designMode.value) {
 	setBead(index);
     }
 }
@@ -52,17 +54,25 @@ function getPrimaryColor() {
     return primaryColor.value;
 }
 
+let lastActualColor = 1;
 function setPrimaryColor(color) {
     primaryColor.value = color;
+    if(color > 0) {
+	lastActualColor = color;
+    }
 }
 
-let useVisualSeparationOfBeadGroups = ref(true);
-function shouldUseVisualSeparationOfBeadGroups() {
-    return useVisualSeparationOfBeadGroups.value;
+function restorePrimaryColor() {
+    primaryColor.value = lastActualColor;
 }
 
-function setUseVisualSeparationOfBeadGroups(value) {
-    useVisualSeparationOfBeadGroups.value = value;
+const designMode = ref(true);
+function inDesignMode() {
+    return designMode.value
+}
+
+function toggleDesignMode() {
+    designMode.value = !designMode.value;
 }
 
 function replaceColor(color, colorCode) {
@@ -146,4 +156,4 @@ function setHeight(height: number) {
 }
 
 
-export {getInitialState, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor, shouldUseVisualSeparationOfBeadGroups, setUseVisualSeparationOfBeadGroups, isValid};
+export {getInitialState, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor, inDesignMode, toggleDesignMode, restorePrimaryColor, isValid};
