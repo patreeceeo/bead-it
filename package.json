@@ -12,7 +12,8 @@
     "color-elements": "^0.0.14",
     "colorjs.io": "^0.7.1",
     "esbuild": "^0.28.2",
-    "vue": "^3.5.46"
+    "vue": "^3.5.46",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

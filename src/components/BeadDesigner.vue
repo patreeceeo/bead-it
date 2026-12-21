@@ -47,10 +47,10 @@
 <template>
     <div id="toolbar">
 	<div>
-	    <label>width: <input type="number" @change="setWidth(getNumberFromEventTarget($event, getWidth()))" :value="getWidth()" min="0"/></label>
+	    <label>width: <input type="number" @change="setWidth(getNumberFromEventTarget($event, getWidth()))" :value="getWidth()" min="1"/></label>
 	<div>
 	</div>
-	    <label>height: <input type="number" @change="setHeight(getNumberFromEventTarget($event, getHeight()))" :value="getHeight()" min="0"/></label>
+	    <label>height: <input type="number" @change="setHeight(getNumberFromEventTarget($event, getHeight()))" :value="getHeight()" min="1"/></label>
 	</div>
 	<div>
 	    <label>Visually separate rows: <input type="checkbox" :checked="shouldUseVisualSeparationOfBeadGroups()" @change="setUseVisualSeparationOfBeadGroups(getBooleanFromEventTarget($event))"></label>

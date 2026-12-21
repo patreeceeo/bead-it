@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import {initialize, addStateUpdateCallback, runStateUpdateCallbacks, serialize, deserialize} from "./lib/state.ts";
-import {getInitialState, getHeight, getWidth} from "./state.ts";
+import {initialize, addStateUpdateCallback, runStateUpdateCallbacks, serialize, deserialize, getState} from "./lib/state.ts";
+import {isValid, getInitialState, getHeight, getWidth} from "./state.ts";
 import BeadDesigner from "./components/BeadDesigner.vue";
 import {syncStyle} from "./viewHelpers.ts";
 
@@ -15,6 +15,13 @@ addStateUpdateCallback(() => syncStyle(getWidth(), getHeight()));
 addStateUpdateCallback(() => {
     localStorage.setItem("design", serialize())
 });
+if(process.env.NODE_ENV === "development") {
+    addStateUpdateCallback(() => {
+	if(!isValid()) {
+	    console.error(`Invalid state:`, JSON.stringify(getState(), null, 4));
+	}
+    });
+}
 
 runStateUpdateCallbacks();
 

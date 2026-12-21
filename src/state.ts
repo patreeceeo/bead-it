@@ -1,8 +1,22 @@
 import { ref } from 'vue'
 import {getState, setState} from "./lib/state.ts"
 import {shallowCopy} from "./lib/dataFns.ts"
+import * as z from "zod/mini";
 
 type State = ReturnType<typeof getInitialState>;
+
+const stateSchema = z.object({
+    width: z.number(),
+    height: z.number(),
+    beads: z.array(z.number()),
+    colorNames: z.array(z.string()),
+    colorsUsed: z.array(z.number()),
+});
+
+function isValid() {
+    return z.validate(stateSchema, getState());
+}
+
 
 function getInitialState() {
     const width = 10;
@@ -61,7 +75,7 @@ function replaceColor(color, colorCode) {
 function setBead(index) {
     setState((state, options) => {
 	const {beads, colorsUsed} = state;
-	const previousColor = beads[index] ?? 0;
+const previousColor = beads[index] ?? 0;
 	const newColor = primaryColor.value;
 	if(newColor === previousColor) {
 	    options.cancel();
@@ -88,7 +102,8 @@ function clear() {
 
 function getColorName(colorIndex) {
     const {colorNames} = getState();
-    return colorNames[colorIndex ?? 0];
+    const result = colorNames[colorIndex ?? 0];
+    return result;
 }
 
 function getBeads(): State["beads"] {
@@ -131,4 +146,4 @@ function setHeight(height: number) {
 }
 
 
-export {getInitialState, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor, shouldUseVisualSeparationOfBeadGroups, setUseVisualSeparationOfBeadGroups};
+export {getInitialState, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor, shouldUseVisualSeparationOfBeadGroups, setUseVisualSeparationOfBeadGroups, isValid};
