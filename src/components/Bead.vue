@@ -23,12 +23,9 @@
     width: var(--bead-width);
     height: var(--bead-height);
     border-radius: calc(var(--bead-width) / 3);
+    overflow: hidden;
 
     background-color: var(--color);
-    border-top: 2px solid var(--highlight-color);
-    border-left: 2px solid var(--highlight-color);
-    border-bottom: 2px solid var(--shadow-color);
-    border-right: 2px solid var(--shadow-color);
     box-sizing: border-box;
 
     display: flex;
@@ -38,6 +35,28 @@
     font-size: 0.75rem;
 
     user-select: none;
+
+    position: relative;
+}
+
+.effect {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: var(--bead-width);
+    height: var(--bead-height);
+    box-sizing: border-box;
+    border-top: calc(var(--bead-width) / 4) solid var(--highlight-color);
+    border-left: calc(var(--bead-width) / 4) solid var(--highlight-color);
+    border-bottom: calc(var(--bead-width) / 4) solid var(--shadow-color);
+    border-right: calc(var(--bead-width) / 4) solid var(--shadow-color);
+    filter: blur(3px);
+}
+
+.inner {
+    position: relative;
+    z-index: 1;
 }
 
 .lightText {
@@ -48,8 +67,12 @@
     background-image: conic-gradient(rgba(0, 0, 0, 0.1) 25%, transparent 0 50%, rgba(0, 0, 0, 0.1) 0 75%, transparent 0);
     border-radius: 0;
     border: none;
+
+    .effect {
+	display: none;
+    }
 }
 </style>
 <template>
-    <div :class="{bead: true, lightText: useLightText(colorCode), transparent: colorCode === 'transparent'}" :x-color="colorCode"><slot></slot></div>
+    <div :class="{bead: true, lightText: useLightText(colorCode), transparent: colorCode === 'transparent'}" :x-color="colorCode"><div class="effect"></div><div class="inner"><slot></slot></div></div>
 </template>
