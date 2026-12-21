@@ -20,6 +20,14 @@
 
     background-image: conic-gradient(rgba(0, 0, 0, 0.1) 25%, transparent 0 50%, rgba(0, 0, 0, 0.1) 0 75%, transparent 0);
     background-size: var(--bead-width) var(--bead-height);
+
+    &.painting {
+	cursor: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLWJydXNoIHByZXZpZXctaWNvbiI+PHBhdGggZD0ibTExIDEwIDMgMyIvPjxwYXRoIGQ9Ik02LjUgMjFBMy41IDMuNSAwIDEgMCAzIDE3LjVhMi42MiAyLjYyIDAgMCAxLS43MDggMS43OTJBMSAxIDAgMCAwIDMgMjF6Ii8+PHBhdGggZD0iTTkuOTY5IDE3LjAzMSAyMS4zNzggNS42MjRhMSAxIDAgMCAwLTMuMDAyLTMuMDAyTDYuOTY3IDE0LjAzMSIvPjwvc3ZnPg==) 0 25, auto;
+    }
+
+    &.erasing {
+	cursor: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLWVyYXNlciBwcmV2aWV3LWljb24iPjxwYXRoIGQ9Ik0yMSAyMUg4YTIgMiAwIDAgMS0xLjQyLS41ODdsLTMuOTk0LTMuOTk5YTIgMiAwIDAgMSAwLTIuODI4bDEwLTEwYTIgMiAwIDAgMSAyLjgyOSAwbDUuOTk5IDZhMiAyIDAgMCAxIDAgMi44MjhMMTIuODM0IDIxIi8+PHBhdGggZD0ibTUuMDgyIDExLjA5IDguODI4IDguODI4Ii8+PC9zdmc+) 5 20, auto;
+    }
 }
 
 .beadGroup {
@@ -59,11 +67,11 @@
 	    <label>height: <input type="number" @change="setHeight(getNumberFromEventTarget($event, getHeight()))" :value="getHeight()" min="1"/></label>
 	</div>
 	<div class="button-group">
-	<Button @click="toggleDesignMode" :class="{active: !inDesignMode()}" label="make"><Play size="1rem"/></Button>
-	<Button v-if="inDesignMode()" @click="clear" label="clear"><MopSparkles size="1rem"/></Button>
-	<Button v-if="inDesignMode()" @click="undo" :disabled="!canUndo()" label="undo"><RotateCcwClock size="1rem"/></Button>
-	<Button v-if="inDesignMode()" :class="{active: getPrimaryColor() !== 0}" @click="restorePrimaryColor" label="paint"><Brush size="1rem"/></Button>
-	<Button v-if="inDesignMode()" :class="{active: getPrimaryColor() === 0}" @click="setPrimaryColor(0)" label="erase"><Eraser size="1rem"/></Button>
+	    <Button @click="toggleDesignMode" :class="{active: !inDesignMode()}" label="make"><Play size="1rem"/></Button>
+	    <Button v-if="inDesignMode()" @click="clear" label="clear"><MopSparkles size="1rem"/></Button>
+	    <Button v-if="inDesignMode()" @click="undo" :disabled="!canUndo()" label="undo"><RotateCcwClock size="1rem"/></Button>
+	    <Button v-if="inDesignMode()" :class="{active: getPrimaryColor() !== 0}" @click="restorePrimaryColor" label="paint"><Brush size="1rem"/></Button>
+	    <Button v-if="inDesignMode()" :class="{active: getPrimaryColor() === 0}" @click="setPrimaryColor(0)" label="erase"><Eraser size="1rem"/></Button>
 	</div>
 	<table id="colorPalette" v-if="getPrimaryColor() !== 0">
 	    <tbody>
@@ -80,7 +88,7 @@
 	    </tbody>
 	</table>
     </div>
-    <section id="canvas" @pointerleave="pointerleave" @pointerup="pointerleave">
+    <section id="canvas" :class="{painting: inDesignMode() && getPrimaryColor() !== 0, erasing: inDesignMode() && getPrimaryColor() === 0}" @pointerleave="pointerleave" @pointerup="pointerleave">
 	<div :class="{beadGroup: true, visuallySeparate: !inDesignMode()}" v-for="group in groupBeads(getBeads(), getWidth())">
 	<Bead v-for="(bead, index) in group.beads" :color-code="getColorName(bead)" @pointerover="pointerover(index + group.startIndex)" @pointerdown="pointerdown(index + group.startIndex)"/>
 	</div>
