@@ -64,10 +64,6 @@
 }
 
 .transparent {
-    background-image: conic-gradient(rgba(0, 0, 0, 0.1) 25%, transparent 0 50%, rgba(0, 0, 0, 0.1) 0 75%, transparent 0);
-    border-radius: 0;
-    border: none;
-
     .effect {
 	display: none;
     }

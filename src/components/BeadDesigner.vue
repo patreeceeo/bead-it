@@ -16,6 +16,9 @@
 
     width: calc(var(--width) * var(--bead-width));
     height: calc(var(--height) * var(--bead-height));
+
+    background-image: conic-gradient(rgba(0, 0, 0, 0.1) 25%, transparent 0 50%, rgba(0, 0, 0, 0.1) 0 75%, transparent 0);
+    background-size: var(--bead-width) var(--bead-height);
 }
 
 .beadGroup {
@@ -31,6 +34,7 @@
 }
 
 #toolbar {
+    z-index: 1;
     position: sticky;
     top: 0;
     background-color: Canvas;
