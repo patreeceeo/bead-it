@@ -32,15 +32,39 @@ function getInitialState() {
 
 
 let pointerIsDown = false;
+let pointerDownX = 0;
+let pointerDownY = 0;
 function pointerdown(index) {
     pointerIsDown = true;
-    if(designMode.value) {
+    if(designMode.value && !shifting.value) {
 	setBead(index);
     }
 }
 
+let lastShift = performance.now();
+function pointermove(event) {
+    if(performance.now() - lastShift < 400) return;
+    if(pointerIsDown) {
+	if(designMode.value && shifting.value) {
+	    const beadEl = document.querySelector("#reference-bead");
+	    const beadPx = beadEl!.clientWidth;
+	    const dx = event.screenX - pointerDownX, dy = event.screenY - pointerDownY;
+	    const dxb = Math.round(dx / beadPx), dyb = Math.round(dy / beadPx);
+	    if(dxb !== 0 || dyb !== 0) {
+		shiftBeads(dxb, dyb);
+		pointerDownX = event.screenX;
+		pointerDownY = event.screenY;
+		lastShift = performance.now();
+	    }
+	}
+    } else {
+	pointerDownX = event.screenX;
+	pointerDownY = event.screenY;
+    }
+}
+
 function pointerover(index) {
-    if(pointerIsDown && designMode.value) {
+    if(pointerIsDown && designMode.value && !shifting.value) {
 	setBead(index);
     }
 }
@@ -100,6 +124,24 @@ const previousColor = beads[index] ?? 0;
     });
 }
 
+function shiftBeads(dx, dy) {
+    setState((state) => {
+	const {beads} = state;
+	const previousBeads = shallowCopy(beads);
+	for(let y = 0; y < state.height; y++) {
+	    for(let x = 0; x < state.width; x++) {
+		const colorCode = isInBounds(x - dx, y - dy) ? previousBeads[x - dx + ((y - dy) * state.width)] : 0;
+		beads[x + (y * state.width)] = colorCode;
+	    }
+	}
+    })
+}
+
+function isInBounds(x, y) {
+    const state = getState();
+    return x >= 0 && x < state.width && y >= 0 && y < state.height;
+}
+
 function clear() {
     setState((state) => {
 	const {beads} = state;
@@ -155,5 +197,28 @@ function setHeight(height: number) {
     });
 }
 
+const shifting = ref(false);
+function getActiveTool() {
+    if(shifting.value) {
+	return "shift";
+    }
+    return primaryColor.value === 0 ? "erase" : "paint";
+}
 
-export {getInitialState, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor, inDesignMode, toggleDesignMode, restorePrimaryColor, isValid};
+function setActiveTool(tool) {
+    shifting.value = false;
+    switch(tool) {
+	case 'shift':
+	    shifting.value = true;
+	    break;
+	case 'paint':
+	    restorePrimaryColor();
+	    break;
+	case 'erase':
+	    setPrimaryColor(0);
+	    break;
+    }
+}
+
+
+export {getInitialState, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointermove, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor, inDesignMode, toggleDesignMode, restorePrimaryColor, isValid, getActiveTool, setActiveTool};
