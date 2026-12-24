@@ -11,5 +11,8 @@ export default defineConfig({
     plugins: [vue({ template: { compilerOptions: { isCustomElement: tag => tag.includes("-") } } })],
     build: {
 	cssMinify: 'esbuild'
-    }
+    },
+    server: {
+	proxy: { '/api': 'http://127.0.0.1:8000' },
+    },
 })

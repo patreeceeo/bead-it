@@ -25,6 +25,10 @@ if(process.env.NODE_ENV === "development") {
 
 runStateUpdateCallbacks();
 
+fetch("/api/health").then((r) => r.json()).then((r) => {
+    console.log("API Healthcheck", r);
+});
+
 </script>
 
 <template>

@@ -30,7 +30,6 @@ function getInitialState() {
     };
 }
 
-
 let pointerIsDown = false;
 let pointerDownX = 0;
 let pointerDownY = 0;
