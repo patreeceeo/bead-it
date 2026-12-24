@@ -1,0 +1,1 @@
+I'm trying to use Color.js in src/components/Bead.vue. When I run it, it says it couldn't parse "red" as a color.
