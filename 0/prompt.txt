@@ -1,0 +1,1 @@
+How do I use the color-picker element in src/components/BeadDesigner.vue?
