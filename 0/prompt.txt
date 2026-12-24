@@ -1,0 +1,1 @@
+What's a solid UI icon library that would work well with this project and be easy to use?
