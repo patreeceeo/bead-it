@@ -1,5 +1,44 @@
-# Vue 3 + TypeScript + Vite
+# Bead It!
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+## Stack
+Frontend: Vue 3 + TypeScript + Vite
+Backend: FastAPI + Python3 + SQLite3
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+## Sequence Diagrams
+
+### Visit the index page
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant Browser as Web Browser
+    participant Server
+    participant Database
+
+    User->>Browser: Go to /
+    activate Browser
+    Browser->>Server: GET /
+    activate Server
+    Server-->>Browser: Frontend bundle
+    Browser->>Server: Create new design (POST /api/design)
+    Server->>Server: Generate new_design_id (random URL-safe string)
+    Server->>Database: Insert into design table
+    Database-->>Server: OK
+    Server-->>Browser: new_design_id
+    Browser->>Browser: Replace URL with /:new_design_id (full page load)
+    Browser->>Server: GET /:new_design_id
+    Server-->>Browser: Frontend bundle (again)
+    Browser->>Server: GET /api/design/:new_design_id/states
+    Server->>Database: Select all from design_state for :new_design_id in chronological order
+    Database-->>Server: Empty list (no states yet)
+    Server-->>Browser: Empty list
+    Browser->>Browser: Create blank design and show it
+    Browser->>Server: Save first state (POST /api/design/:new_design_id/states)
+    Server->>Database: Insert into design_state, link to :new_design_id
+    Database-->>Server: state_id
+    Server-->>Browser: state_id
+
+    deactivate Server
+    deactivate Browser
+```
