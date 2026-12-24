@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schema.railpack.com",
+  "packages": {
+    "node": "26",
+    "python": "3.14",
+    "uv": "latest"
+  },
+  "steps": {
+    "install": {
+      "inputs": [
+        { "step": "packages:mise" },
+        { "local": true, "include": ["."] }
+      ],
+      "commands": [
+        "cd frontend && npm ci",
+        "cd backend && uv sync --locked --no-dev"
+      ]
+    },
+    "build": {
+      "inputs": [{ "step": "install" }],
+      "commands": ["cd frontend && npm run build"]
+    }
+  },
+  "deploy": {
+    "inputs": [
+      {
+        "step": "packages:mise",
+        "include": ["/mise/shims", "/mise/installs", "/etc/mise/config.toml"]
+      },
+      { "step": "build", "include": ["backend", "frontend/dist"] }
+    ],
+    "startCommand": "cd backend && .venv/bin/fastapi run src/backend/main.py --port ${PORT:-8000}"
+  }
+}
