@@ -1,0 +1,1 @@
+In production, the color picker CSS file is being downloaded but its rules are not being applied to the color picker elements.
