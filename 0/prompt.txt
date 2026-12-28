@@ -1,0 +1,9 @@
+Let's design an SQLite scheme for this application.
+
+---
+
+no such function: valid_json
+
+---
+
+Getting "no such table: design" with the create_design endpoint
