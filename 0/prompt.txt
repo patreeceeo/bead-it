@@ -1,0 +1,35 @@
+having trouble understanding the type error on the call to insert_design_state
+
+---
+
+will sqlite3's execute function automatically turn a list paramter into JSON?
+
+---
+
+Do I have the right idea in get_design_history in db.py?
+
+---
+
+command to format all python code?
+
+---
+
+When the frontend POSTS to append_state, it gets "method not allowed"
+
+---
+
+What's a convenient way to explore what's in the DB?
+
+---
+
+Finish this work. Acceptance criteria:
+
+When "/" is loaded in the browser, the frontend creates a new design and redirects to "/<design_id>". At "/<design_id" the states are loaded by the frontend and the most recent on is rendered. New states are sent to the backend. Undo removes states from the backend. "colorNames" are displayed in the palette. The colors used is calculated and displayed by the frontend.
+
+---
+
+Let's use a consistent, Pythonic pattern for Python functions that can either succeed and maybe return a result, or fail and return an explanation.
+
+---
+
+commit this
