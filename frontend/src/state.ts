@@ -10,7 +10,6 @@ const stateSchema = z.object({
     height: z.number(),
     beads: z.array(z.number()),
     colorNames: z.array(z.string()),
-    colorsUsed: z.array(z.number()),
 });
 
 function isValid() {
@@ -23,10 +22,9 @@ function getInitialState() {
     const height = 17;
     const beads = new Array(width * height).fill(0);
     const colorNames = ["transparent", "blue", "green", "yellow", "orange", "red", "purple"];
-    const colorsUsed = new Array(colorNames.length - 1).fill(0);
 
     return {
-	width, height, beads, colorNames, colorsUsed
+	width, height, beads, colorNames
     };
 }
 
@@ -107,19 +105,14 @@ function replaceColor(color, colorCode) {
 
 function setBead(index) {
     setState((state, options) => {
-	const {beads, colorsUsed} = state;
-const previousColor = beads[index] ?? 0;
+	const {beads} = state;
+	const previousColor = beads[index] ?? 0;
 	const newColor = primaryColor.value;
 	if(newColor === previousColor) {
 	    options.cancel();
 	    return;
 	}
-	if(previousColor > 0) {
-	    colorsUsed[previousColor - 1] = Math.max(0, colorsUsed[previousColor - 1] - 1);
-	}
-
 	beads[index] = newColor;
-	colorsUsed[newColor - 1]++;
     });
 }
 
@@ -161,8 +154,14 @@ function getBeads(): State["beads"] {
     return getState()["beads"];
 }
 
-function getColorsUsed(): State["colorsUsed"] {
-    return getState()["colorsUsed"];
+// How many beads there are of each color, leaving out transparent (color 0)
+function getColorsUsed(): number[] {
+    const {beads, colorNames} = getState();
+    const counts = new Array(colorNames.length).fill(0);
+    for(const color of beads) {
+	counts[color]++;
+    }
+    return counts.slice(1);
 }
 
 function getWidth(): number {
@@ -173,7 +172,13 @@ function getHeight(): number {
     return getState()["height"];
 }
 
-function setWidth(newWidth: number) {
+const maxSize = 500; // The backend rejects anything larger
+function toValidSize(size: number) {
+    return Math.min(maxSize, Math.max(1, Math.round(size)));
+}
+
+function setWidth(width: number) {
+    const newWidth = toValidSize(width);
     setState((state) => {
 	const {beads} = state;
 	const previousBeads = shallowCopy(beads);
@@ -182,7 +187,7 @@ function setWidth(newWidth: number) {
 	state.beads.length = state.height * newWidth;
 	for(let y = 0; y < state.height; y++) {
 	    for(let x = 0; x < newWidth; x++) {
-		const colorCode = previousBeads[x + (y * previousWidth)];
+		const colorCode = x < previousWidth ? previousBeads[x + (y * previousWidth)] : 0;
 		beads[x + (y * state.width)] = colorCode;
 	    }
 	}
@@ -190,9 +195,12 @@ function setWidth(newWidth: number) {
 }
 
 function setHeight(height: number) {
+    const newHeight = toValidSize(height);
     setState((state) => {
-	state.height = height;
-	state.beads.length = state.width * state.height;
+	const previousLength = state.beads.length;
+	state.height = newHeight;
+	state.beads.length = state.width * newHeight;
+	state.beads.fill(0, previousLength);
     });
 }
 

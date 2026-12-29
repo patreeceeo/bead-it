@@ -1,14 +1,19 @@
 <script lang="ts" setup>
-    import {ref} from "vue";
+    import {ref, watchEffect} from "vue";
     import Bead from "./Bead.vue";
     import Button from "./Button.vue";
     import ColorPickerDialog from "./ColorPickerDialog.vue";
     import {undo, canUndo } from "../lib/state.ts";
     import {getNumberFromEventTarget} from "../lib/domEvent.ts";
     import {getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointerleave, pointermove, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, inDesignMode, toggleDesignMode, getActiveTool, setActiveTool} from "../state.ts";
-    import {groupBeads} from "../viewHelpers.ts";
+    import {groupBeads, syncStyle} from "../viewHelpers.ts";
+    import {loadDesign} from "../persistence.ts";
     import {Play, RotateCcwClock, MopSparkles, Eraser, Brush, Hand} from "@lucide/vue";
     const colorPickerDialog = ref();
+
+
+    await loadDesign();
+    watchEffect(() => syncStyle(getWidth(), getHeight()));
 </script>
 
 <style scoped>
@@ -66,10 +71,10 @@
     <Bead style="position: absolute; top: -1000px" id="reference-bead" color-code="blue"/>
     <div id="toolbar">
 	<div>
-	    <label>width: <input type="number" @change="setWidth(getNumberFromEventTarget($event, getWidth()))" :value="getWidth()" min="1"/></label>
+	    <label>width: <input type="number" @change="setWidth(getNumberFromEventTarget($event, getWidth()))" :value="getWidth()" min="1" max="500"/></label>
 	<div>
 	</div>
-	    <label>height: <input type="number" @change="setHeight(getNumberFromEventTarget($event, getHeight()))" :value="getHeight()" min="1"/></label>
+	    <label>height: <input type="number" @change="setHeight(getNumberFromEventTarget($event, getHeight()))" :value="getHeight()" min="1" max="500"/></label>
 	</div>
 	<div class="button-group">
 	    <Button @click="toggleDesignMode" :class="{active: !inDesignMode()}" label="make"><Play size="1rem"/></Button>

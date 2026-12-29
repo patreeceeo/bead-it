@@ -1,0 +1,68 @@
+import {createDesign, getStates, saveState, deleteState} from "./lib/api.ts";
+import {addStateUpdateCallback, getState, initialize, replace} from "./lib/state.ts";
+import {getInitialState, isValid} from "./state.ts";
+
+// Backend ids of the states in the undo history, in the same order. A state that failed to save is null.
+const stateIds = [] as (number | null)[];
+
+// Requests run one at a time, so that states are stored in the order they were made
+// and an undo can't overtake the save it reverts.
+let queue: Promise<void> = Promise.resolve();
+function enqueue(request: () => Promise<void>) {
+    queue = queue.then(request).catch((error) => console.error("Failed to sync design:", error));
+}
+
+function pushState(designId: string) {
+    const state = getState();
+    enqueue(async () => {
+	const index = stateIds.push(null) - 1;
+	stateIds[index] = await saveState(designId, state);
+    });
+}
+
+function popState(designId: string) {
+    enqueue(async () => {
+	const id = stateIds.pop();
+	if(id != null) await deleteState(designId, id);
+    });
+}
+
+async function load() {
+    const designId = location.pathname.split("/")[1];
+    if(!designId) {
+	// replace() keeps "/" out of the browser history, where going back would create another design
+	location.replace(`/${await createDesign("Untitled")}`);
+	// The script keeps running until the browser has navigated, so wait here
+	await new Promise(() => {});
+    }
+
+    const savedStates = await getStates(designId);
+    if(savedStates.length > 0) {
+	replace(savedStates.map(({id, ...state}) => {
+	    stateIds.push(id);
+	    return state;
+	}));
+    } else {
+	initialize(getInitialState());
+	pushState(designId);
+    }
+
+    addStateUpdateCallback((change) => {
+	if(import.meta.env.DEV && !isValid()) {
+	    console.error("Invalid state:", JSON.stringify(getState(), null, 4));
+	}
+	if(change === "undo") {
+	    popState(designId);
+	} else {
+	    pushState(designId);
+	}
+    });
+}
+
+// Load only once, even if the component is set up again by hot reloading
+let loading: Promise<void> | undefined;
+function loadDesign() {
+    return loading ??= load();
+}
+
+export {loadDesign};
