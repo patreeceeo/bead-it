@@ -7,20 +7,18 @@ Backend: FastAPI + Python3 + SQLite3
 
 ## Sequence Diagrams
 
-### Visit the index page
+### Start a new design
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor User
+    actor User as Bead Designer
     participant Browser as Web Browser
     participant Server
     participant Database
 
     User->>Browser: Go to /
-    activate Browser
     Browser->>Server: GET /
-    activate Server
     Server-->>Browser: Frontend bundle
     Browser->>Server: Create new design (POST /api/design)
     Server->>Server: Generate new_design_id (random URL-safe string)
@@ -28,18 +26,63 @@ sequenceDiagram
     Database-->>Server: OK
     Server-->>Browser: new_design_id
     Browser->>Browser: Replace URL with /:new_design_id (full page load)
-    Browser->>Server: GET /:new_design_id
-    Server-->>Browser: Frontend bundle (again)
-    Browser->>Server: GET /api/design/:new_design_id/states
-    Server->>Database: Select all from design_state for :new_design_id in chronological order
-    Database-->>Server: Empty list (no states yet)
-    Server-->>Browser: Empty list
-    Browser->>Browser: Create blank design and show it
-    Browser->>Server: Save first state (POST /api/design/:new_design_id/states)
-    Server->>Database: Insert into design_state, link to :new_design_id
-    Database-->>Server: state_id
-    Server-->>Browser: state_id
+    Note over Browser,Server: Continues in "Open a design"
+```
 
-    deactivate Server
-    deactivate Browser
+### Open a design
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Bead Designer
+    participant Browser as Web Browser
+    participant Server
+    participant Database
+
+    User->>Browser: Go to /:design_id (or redirected from "Start a new design")
+    Browser->>Server: GET /:design_id
+    Server-->>Browser: Frontend bundle
+    Browser->>Server: GET /api/design/:design_id/states
+    Server->>Database: Select all from design_state for :design_id in chronological order
+    Database-->>Server: List of states (may be empty)
+    Server-->>Browser: List of states
+    alt No states yet (new design)
+        Browser->>Browser: Create blank design and show it
+        Browser->>Server: Save first state (POST /api/design/:design_id/states)
+        Server->>Database: Insert into design_state, link to :design_id
+        Database-->>Server: state_id
+        Server-->>Browser: state_id
+    else Has saved states
+        Browser->>Browser: Restore undo history and show the latest state
+    end
+```
+
+### Edit a design, then undo
+
+The UI updates immediately. Changes are saved to the server in the background.
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Bead Designer
+    participant UI as User Interface
+    participant State as Frontend State Layer
+    participant Persistence as Frontend Persistence Layer
+    participant Server
+
+    User->>UI: Edit design
+    UI->>State: Push state
+    State->>UI: Render latest state
+    State->>Persistence: Queue request
+    Persistence->>Server: Push new design state (POST /api/design/:design_id/states)
+    Server-->>Persistence: state_id
+    Persistence->>Persistence: push state_id onto a stack
+    
+    User->>UI: Undo last edit
+    UI->>State: Pop state
+    State->>UI: Render latest state
+    State->>Persistence: Queue request
+    Note over Persistence: Requests run one at a time, so the delete waits for the last request to finish
+    Persistence->>Persistence: Pop state_id from stack
+    Persistence->>Server: Delete state using popped state_id (DELETE /api/design/:design_id/states/:state_id)
+    Server-->>Persistence: OK
 ```
