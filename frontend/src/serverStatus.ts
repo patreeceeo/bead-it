@@ -1,15 +1,16 @@
 import {computed, reactive} from "vue";
 import {ServerError} from "./lib/api.ts";
 
-type Task = "load" | "saveState" | "saveTitle";
+type Task = "load" | "saveState" | "saveTitle" | "delete";
 
 const failureMessages: Record<Task, string> = {
     load: "Couldn't load the design.",
     saveState: "Couldn't save your latest changes.",
     saveTitle: "Couldn't save the title.",
+    delete: "Couldn't delete the design.",
 };
 
-const pending = reactive<Record<Task, number>>({load: 0, saveState: 0, saveTitle: 0});
+const pending = reactive<Record<Task, number>>({load: 0, saveState: 0, saveTitle: 0, delete: 0});
 // An error stays until the same task succeeds. For example, saving the beads doesn't hide that
 // the title is unsaved.
 const errors = reactive(new Map<Task, string>());
@@ -40,6 +41,7 @@ async function track<T>(task: Task, run: () => Promise<T>, clearsError = true): 
 const serverStatus = computed(() => {
     if(errors.size > 0) return {type: "error", message: [...errors.values()].join("\n")};
     if(pending.load > 0) return {type: "loading", message: "Loading"};
+    if(pending.delete > 0) return {type: "deleting", message: "Deleting"};
     if(pending.saveState + pending.saveTitle > 0) return {type: "saving", message: "Saving"};
     return undefined;
 });

@@ -17,6 +17,12 @@ button {
     &:active, &.active {
 	border: 0.25rem inset;
     }
+
+    &.danger {
+	border-color: #b00020;
+	background-color: #b00020;
+	color: white;
+    }
 }
 .label {
     font-size: 0.5rem;

@@ -1,11 +1,13 @@
 <script lang="ts" setup>
     import {reactive, ref} from "vue";
     import Button from "./Button.vue";
+    import DeleteDesignDialog from "./DeleteDesignDialog.vue";
     import {getTitle, setTitle, getWidth, getHeight, setSize, maxSize, maxTitleLength} from "../state.ts";
     import {getKnownDesigns} from "../knownDesigns.ts";
     import {getDesignId, openDesign} from "../persistence.ts";
-    import {Pencil, Save, X} from "@lucide/vue";
+    import {Pencil, Save, Trash, X} from "@lucide/vue";
 
+    const deleteDialog = ref();
     const editing = ref(false);
     const draft = reactive({title: "", width: 0, height: 0});
 
@@ -64,5 +66,7 @@
 	</select>
 	<span>{{getWidth()}} &times; {{getHeight()}}</span>
 	<Button @click="edit" label="edit"><Pencil size="1rem"/></Button>
+	<Button class="danger" @click="deleteDialog.showModal()" label="delete"><Trash size="1rem"/></Button>
+	<DeleteDesignDialog ref="deleteDialog"/>
     </div>
 </template>

@@ -9,6 +9,7 @@ from starlette.exceptions import HTTPException
 
 from backend.db import (
     NotFoundError,
+    delete_design,
     delete_design_state,
     get_design_history,
     get_design_name,
@@ -60,6 +61,12 @@ def get_design(design_id: str) -> dict:
 @app.patch("/api/design/{design_id}")
 def rename_design(design_id: str, design: Design) -> dict[str, str]:
     update_design_name(design_id, design.name)
+    return {"status": "ok"}
+
+
+@app.delete("/api/design/{design_id}")
+def remove_design(design_id: str) -> dict[str, str]:
+    delete_design(design_id)
     return {"status": "ok"}
 
 

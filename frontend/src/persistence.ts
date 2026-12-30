@@ -1,7 +1,7 @@
 import {watch} from "vue";
-import {createDesign, getDesign, renameDesign, getStates, saveState, deleteState} from "./lib/api.ts";
+import {createDesign, getDesign, renameDesign, deleteDesign, getStates, saveState, deleteState, ServerError} from "./lib/api.ts";
 import {addStateUpdateCallback, getState, initialize, replace} from "./lib/state.ts";
-import {rememberDesign} from "./knownDesigns.ts";
+import {forgetDesign, getKnownDesigns, rememberDesign} from "./knownDesigns.ts";
 import {track, type Task} from "./serverStatus.ts";
 import {getInitialState, getTitle, isValid, setTitle} from "./state.ts";
 
@@ -15,13 +15,17 @@ function enqueue(request: () => Promise<void>) {
     queue = queue.then(request).catch((error) => console.error("Failed to sync design:", error));
 }
 
-// Count a save as pending from the moment it's queued, not just while its request runs
-function enqueueSave(task: Task, request: () => Promise<void>, clearsError = true) {
-    track(task, () => {
+// Counts the task as pending from the moment it's queued, not just while its request runs
+function enqueueTracked(task: Task, request: () => Promise<void>, clearsError = true) {
+    return track(task, () => {
 	const result = queue.then(request);
 	enqueue(() => result);
 	return result;
-    }, clearsError).catch(() => {}); // Logged by enqueue
+    }, clearsError);
+}
+
+function enqueueSave(task: Task, request: () => Promise<void>, clearsError = true) {
+    enqueueTracked(task, request, clearsError).catch(() => {}); // Logged by enqueue
 }
 
 function pushState(designId: string) {
@@ -46,6 +50,25 @@ function getDesignId() {
 // Loads another design in place of this one, once all changes to this one are saved
 function openDesign(designId: string) {
     enqueue(async () => location.assign(`/${designId}`));
+}
+
+// Deletes this design, then loads another one in its place. Rejects if it couldn't be deleted.
+async function deleteCurrentDesign() {
+    const designId = getDesignId();
+    await enqueueTracked("delete", async () => {
+	try {
+	    await deleteDesign(designId);
+	} catch(error) {
+	    // Already deleted, perhaps from another browser
+	    if(!(error instanceof ServerError && error.status === 404)) throw error;
+	}
+    });
+    forgetDesign(designId);
+    // Without any other design, "/" creates a new one.
+    // replace() keeps the deleted design out of the browser history.
+    location.replace(`/${getKnownDesigns().at(-1)?.id ?? ""}`);
+    // The script keeps running until the browser has navigated, so wait here
+    await new Promise(() => {});
 }
 
 async function load() {
@@ -93,4 +116,4 @@ function loadDesign() {
     return loading ??= track("load", load);
 }
 
-export {loadDesign, getDesignId, openDesign};
+export {loadDesign, getDesignId, openDesign, deleteCurrentDesign};

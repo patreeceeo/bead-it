@@ -82,6 +82,14 @@ def update_design_name(design_id: str, name: str) -> None:
             raise NotFoundError("Design not found")
 
 
+def delete_design(design_id: str) -> None:
+    """Also deletes the design's states, through the foreign key."""
+    with get_db() as db:
+        cursor = db.execute("delete from design where id = ?", (design_id,))
+        if cursor.rowcount == 0:
+            raise NotFoundError("Design not found")
+
+
 class DesignState(TypedDict):
     width: int
     height: int

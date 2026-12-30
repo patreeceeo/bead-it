@@ -105,6 +105,33 @@ sequenceDiagram
     Server-->>Persistence: OK
 ```
 
+### Delete a design
+
+This deletes the design for everyone, along with its undo history.
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Bead Designer
+    participant UI as User Interface
+    participant Persistence as Frontend Persistence Layer
+    participant Server
+    participant Database
+
+    User->>UI: Click delete
+    UI->>User: Ask for confirmation
+    User->>UI: Confirm
+    UI->>Persistence: Delete current design
+    Persistence->>Server: Finish any queued requests
+    Server-->>Persistence: OK
+    Persistence->>Server: DELETE /api/design/:design_id
+    Server->>Database: Delete from design (cascades to design_state)
+    Database-->>Server: OK
+    Server-->>Persistence: OK
+    Persistence->>Persistence: Remove design from local storage
+    Persistence->>Persistence: Go to another known design, or / if there are none (full page load)
+    Note over UI,Server: Continues in "Open a design" or "Start a new design"
+```
+
 ### Edit a design, then undo
 
 The UI updates immediately. Changes are saved to the server in the background.

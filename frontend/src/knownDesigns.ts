@@ -29,11 +29,20 @@ function rememberDesign(id: string, name: string) {
     } else {
 	knownDesigns.value.push({id, name});
     }
+    store();
+}
 
+function forgetDesign(id: string) {
+    refresh();
+    knownDesigns.value = knownDesigns.value.filter((design) => design.id !== id);
+    store();
+}
+
+function store() {
     try {
 	localStorage.setItem(storageKey, JSON.stringify(knownDesigns.value));
     } catch(error) {
-	console.error("Failed to remember design:", error);
+	console.error("Failed to store known designs:", error);
     }
 }
 
@@ -43,4 +52,4 @@ addEventListener("pageshow", (event) => {
     if(event.persisted) refresh();
 });
 
-export {getKnownDesigns, rememberDesign};
+export {getKnownDesigns, rememberDesign, forgetDesign};
