@@ -1,6 +1,7 @@
-import {createDesign, getStates, saveState, deleteState} from "./lib/api.ts";
+import {watch} from "vue";
+import {createDesign, getDesign, renameDesign, getStates, saveState, deleteState} from "./lib/api.ts";
 import {addStateUpdateCallback, getState, initialize, replace} from "./lib/state.ts";
-import {getInitialState, isValid} from "./state.ts";
+import {getInitialState, getTitle, isValid, setTitle} from "./state.ts";
 
 // Backend ids of the states in the undo history, in the same order. A state that failed to save is null.
 const stateIds = [] as (number | null)[];
@@ -36,7 +37,10 @@ async function load() {
 	await new Promise(() => {});
     }
 
-    const savedStates = await getStates(designId);
+    const [design, savedStates] = await Promise.all([getDesign(designId), getStates(designId)]);
+    setTitle(design.name);
+    watch(getTitle, (title) => enqueue(() => renameDesign(designId, title)));
+
     if(savedStates.length > 0) {
 	replace(savedStates.map(({id, ...state}) => {
 	    stateIds.push(id);

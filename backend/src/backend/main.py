@@ -11,8 +11,10 @@ from backend.db import (
     NotFoundError,
     delete_design_state,
     get_design_history,
+    get_design_name,
     insert_design,
     insert_design_state,
+    update_design_name,
 )
 
 app = FastAPI()
@@ -29,7 +31,7 @@ def get_health() -> dict[str, str]:
 
 
 class Design(BaseModel):
-    name: str
+    name: str = Field(min_length=1, max_length=200)
 
 
 class DesignState(BaseModel):
@@ -48,6 +50,17 @@ class DesignState(BaseModel):
 @app.post("/api/design")
 def create_design(new_design: Design) -> dict:
     return {"status": "ok", "data": {"designId": insert_design(new_design.name)}}
+
+
+@app.get("/api/design/{design_id}")
+def get_design(design_id: str) -> dict:
+    return {"status": "ok", "data": {"name": get_design_name(design_id)}}
+
+
+@app.patch("/api/design/{design_id}")
+def rename_design(design_id: str, design: Design) -> dict[str, str]:
+    update_design_name(design_id, design.name)
+    return {"status": "ok"}
 
 
 @app.get("/api/design/{design_id}/states")

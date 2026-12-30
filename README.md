@@ -42,6 +42,10 @@ sequenceDiagram
     User->>Browser: Go to /:design_id (or redirected from "Start a new design")
     Browser->>Server: GET /:design_id
     Server-->>Browser: Frontend bundle
+    Browser->>Server: GET /api/design/:design_id
+    Server->>Database: Select name from design
+    Database-->>Server: name
+    Server-->>Browser: name (the title)
     Browser->>Server: GET /api/design/:design_id/states
     Server->>Database: Select all from design_state for :design_id in chronological order
     Database-->>Server: List of states (may be empty)
@@ -55,6 +59,30 @@ sequenceDiagram
     else Has saved states
         Browser->>Browser: Restore undo history and show the latest state
     end
+```
+
+### Edit the title and size
+
+The title belongs to the design, so undo doesn't affect it. Width and height are part of the design state, and a change to both is a single undo step.
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Bead Designer
+    participant UI as User Interface
+    participant State as Frontend State Layer
+    participant Persistence as Frontend Persistence Layer
+    participant Server
+
+    User->>UI: Click edit
+    UI->>UI: Replace the top line with a form
+    User->>UI: Change title, width and height, then save
+    UI->>State: Set title and push resized state
+    State->>UI: Render new title and size
+    State->>Persistence: Queue requests for whatever changed
+    Persistence->>Server: Push new design state (POST /api/design/:design_id/states)
+    Server-->>Persistence: state_id
+    Persistence->>Server: Rename (PATCH /api/design/:design_id)
+    Server-->>Persistence: OK
 ```
 
 ### Edit a design, then undo

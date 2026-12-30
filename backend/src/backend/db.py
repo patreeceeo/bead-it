@@ -64,6 +64,24 @@ def require_design(db: sqlite3.Connection, design_id: str) -> None:
         raise NotFoundError("Design not found")
 
 
+def get_design_name(design_id: str) -> str:
+    with get_db() as db:
+        cursor = db.execute("select name from design where id = ?", (design_id,))
+        row = cursor.fetchone()
+        if row is None:
+            raise NotFoundError("Design not found")
+        return row["name"]
+
+
+def update_design_name(design_id: str, name: str) -> None:
+    with get_db() as db:
+        cursor = db.execute(
+            "update design set name = ? where id = ?", (name, design_id)
+        )
+        if cursor.rowcount == 0:
+            raise NotFoundError("Design not found")
+
+
 class DesignState(TypedDict):
     width: int
     height: int

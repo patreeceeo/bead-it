@@ -172,36 +172,37 @@ function getHeight(): number {
     return getState()["height"];
 }
 
-const maxSize = 500; // The backend rejects anything larger
-function toValidSize(size: number) {
-    return Math.min(maxSize, Math.max(1, Math.round(size)));
-}
+// The backend rejects anything larger
+const maxSize = 500;
+const maxTitleLength = 200;
 
-function setWidth(width: number) {
-    const newWidth = toValidSize(width);
-    setState((state) => {
-	const {beads} = state;
-	const previousBeads = shallowCopy(beads);
-	const previousWidth = state.width;
-	state.width = newWidth;
-	state.beads.length = state.height * newWidth;
-	for(let y = 0; y < state.height; y++) {
-	    for(let x = 0; x < newWidth; x++) {
-		const colorCode = x < previousWidth ? previousBeads[x + (y * previousWidth)] : 0;
-		beads[x + (y * state.width)] = colorCode;
+// Resizes in a single step, so that one undo reverts both dimensions
+function setSize(width: number, height: number) {
+    setState((state, options) => {
+	if(width === state.width && height === state.height) {
+	    options.cancel();
+	    return;
+	}
+	const {beads: previousBeads, width: previousWidth, height: previousHeight} = state;
+	state.width = width;
+	state.height = height;
+	state.beads = new Array(width * height).fill(0);
+	for(let y = 0; y < Math.min(height, previousHeight); y++) {
+	    for(let x = 0; x < Math.min(width, previousWidth); x++) {
+		state.beads[x + (y * width)] = previousBeads[x + (y * previousWidth)];
 	    }
 	}
     });
 }
 
-function setHeight(height: number) {
-    const newHeight = toValidSize(height);
-    setState((state) => {
-	const previousLength = state.beads.length;
-	state.height = newHeight;
-	state.beads.length = state.width * newHeight;
-	state.beads.fill(0, previousLength);
-    });
+// The title belongs to the design as a whole, so it isn't part of the undo history
+const title = ref("");
+function getTitle() {
+    return title.value;
+}
+
+function setTitle(newTitle: string) {
+    title.value = newTitle;
 }
 
 const shifting = ref(false);
@@ -228,4 +229,4 @@ function setActiveTool(tool) {
 }
 
 
-export {getInitialState, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointermove, pointerleave, clear, getWidth, getHeight, setWidth, setHeight, getPrimaryColor, setPrimaryColor, replaceColor, inDesignMode, toggleDesignMode, restorePrimaryColor, isValid, getActiveTool, setActiveTool};
+export {getInitialState, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointermove, pointerleave, clear, getWidth, getHeight, setSize, maxSize, getTitle, setTitle, maxTitleLength, getPrimaryColor, setPrimaryColor, replaceColor, inDesignMode, toggleDesignMode, restorePrimaryColor, isValid, getActiveTool, setActiveTool};

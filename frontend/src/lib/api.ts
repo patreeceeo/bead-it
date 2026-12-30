@@ -17,6 +17,15 @@ async function createDesign(name: string): Promise<string> {
     return data.designId;
 }
 
+async function getDesign(designId: string): Promise<{name: string}> {
+    const {data} = await fetchJSON(`/api/design/${designId}`);
+    return data;
+}
+
+async function renameDesign(designId: string, name: string): Promise<void> {
+    await fetchJSON(`/api/design/${designId}`, "PATCH", {name});
+}
+
 async function getStates(designId: string): Promise<any[]> {
     const {data} = await fetchJSON(`/api/design/${designId}/states`);
     return data;
@@ -31,4 +40,4 @@ async function deleteState(designId: string, stateId: number): Promise<void> {
     await fetchJSON(`/api/design/${designId}/states/${stateId}`, "DELETE");
 }
 
-export {createDesign, getStates, saveState, deleteState};
+export {createDesign, getDesign, renameDesign, getStates, saveState, deleteState};
