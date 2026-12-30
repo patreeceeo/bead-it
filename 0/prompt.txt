@@ -1,0 +1,5 @@
+Add a delete button to the right of the edit button which deletes the current design. It should be red and use the trash icon. Show a confirm dialog before actually deleting.
+
+---
+
+commit this
