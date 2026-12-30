@@ -1,0 +1,9 @@
+Show feedback regarding the communication with the server: Loading, Saving, or Error. Display it in the bottom left. The Loading and Saving messages should include a spinner gif on the left. The Error message should display a human-friendly error message.
+
+---
+
+sorry I mean bottom right
+
+---
+
+commit this
