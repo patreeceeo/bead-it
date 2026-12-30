@@ -17,7 +17,7 @@ sequenceDiagram
     participant Server
     participant Database
 
-    User->>Browser: Go to /
+    User->>Browser: Go to / (or select "New design" in the title dropdown)
     Browser->>Server: GET /
     Server-->>Browser: Frontend bundle
     Browser->>Server: Create new design (POST /api/design)

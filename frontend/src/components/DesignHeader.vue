@@ -22,6 +22,8 @@
     }
 
     const designId = getDesignId();
+    // Opening "/" creates a design
+    const newDesign = "";
     function switchDesign(event: Event) {
 	const select = event.target as HTMLSelectElement;
 	openDesign(select.value);
@@ -57,6 +59,8 @@
     <div v-else class="header">
 	<select class="title" aria-label="design" autocomplete="off" :value="designId" @change="switchDesign">
 	    <option v-for="design in getKnownDesigns()" :key="design.id" :value="design.id">{{design.name}}</option>
+	    <hr/>
+	    <option :value="newDesign">New design</option>
 	</select>
 	<span>{{getWidth()}} &times; {{getHeight()}}</span>
 	<Button @click="edit" label="edit"><Pencil size="1rem"/></Button>
