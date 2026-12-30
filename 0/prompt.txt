@@ -1,0 +1,5 @@
+Instead of being plain text, the design title should be a dropdown with the name of the current design selected. Selecting another name changes what design is being edited in the designer interface.
+
+---
+
+commit this
