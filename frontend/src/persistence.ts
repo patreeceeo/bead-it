@@ -2,6 +2,7 @@ import {watch} from "vue";
 import {createDesign, getDesign, renameDesign, getStates, saveState, deleteState} from "./lib/api.ts";
 import {addStateUpdateCallback, getState, initialize, replace} from "./lib/state.ts";
 import {rememberDesign} from "./knownDesigns.ts";
+import {track, type Task} from "./serverStatus.ts";
 import {getInitialState, getTitle, isValid, setTitle} from "./state.ts";
 
 // Backend ids of the states in the undo history, in the same order. A state that failed to save is null.
@@ -14,19 +15,28 @@ function enqueue(request: () => Promise<void>) {
     queue = queue.then(request).catch((error) => console.error("Failed to sync design:", error));
 }
 
+// Count a save as pending from the moment it's queued, not just while its request runs
+function enqueueSave(task: Task, request: () => Promise<void>, clearsError = true) {
+    track(task, () => {
+	const result = queue.then(request);
+	enqueue(() => result);
+	return result;
+    }, clearsError).catch(() => {}); // Logged by enqueue
+}
+
 function pushState(designId: string) {
     const state = getState();
-    enqueue(async () => {
+    enqueueSave("saveState", async () => {
 	const index = stateIds.push(null) - 1;
 	stateIds[index] = await saveState(designId, state);
     });
 }
 
 function popState(designId: string) {
-    enqueue(async () => {
+    enqueueSave("saveState", async () => {
 	const id = stateIds.pop();
 	if(id != null) await deleteState(designId, id);
-    });
+    }, false); // Earlier changes may still be unsaved. Only pushing stores the whole current state.
 }
 
 function getDesignId() {
@@ -52,7 +62,7 @@ async function load() {
     rememberDesign(designId, design.name);
     watch(getTitle, (title) => {
 	rememberDesign(designId, title);
-	enqueue(() => renameDesign(designId, title));
+	enqueueSave("saveTitle", () => renameDesign(designId, title));
     });
 
     if(savedStates.length > 0) {
@@ -80,7 +90,7 @@ async function load() {
 // Load only once, even if the component is set up again by hot reloading
 let loading: Promise<void> | undefined;
 function loadDesign() {
-    return loading ??= load();
+    return loading ??= track("load", load);
 }
 
 export {loadDesign, getDesignId, openDesign};

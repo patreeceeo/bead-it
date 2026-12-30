@@ -1,5 +1,6 @@
 <script setup lang="ts">
     import BeadDesigner from "./components/BeadDesigner.vue";
+    import ServerStatus from "./components/ServerStatus.vue";
     import {onErrorCaptured, ref, Suspense} from "vue";
 
     const loaded = ref(false);
@@ -14,4 +15,5 @@
     <Suspense v-else @resolve="loaded = true">
 	<BeadDesigner />
     </Suspense>
+    <ServerStatus />
 </template>

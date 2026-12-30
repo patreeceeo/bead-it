@@ -1,12 +1,24 @@
+class ServerError extends Error {
+    // Undefined if there was no response
+    status?: number;
+
+    constructor(message: string, status?: number, options?: ErrorOptions) {
+	super(message, options);
+	this.status = status;
+    }
+}
+
 async function fetchJSON(url: string, method = "GET", data?: unknown) {
     const response = await fetch(url, {
 	method,
 	headers: data === undefined ? {} : {"Content-Type": "application/json"},
 	body: data === undefined ? undefined : JSON.stringify(data),
+    }).catch((cause) => {
+	throw new ServerError(`${method} ${url} failed: no response`, undefined, {cause});
     });
 
     if(!response.ok) {
-	throw new Error(`${method} ${url} failed: ${response.status} ${await response.text()}`);
+	throw new ServerError(`${method} ${url} failed: ${response.status} ${await response.text()}`, response.status);
     }
 
     return response.json();
@@ -40,4 +52,4 @@ async function deleteState(designId: string, stateId: number): Promise<void> {
     await fetchJSON(`/api/design/${designId}/states/${stateId}`, "DELETE");
 }
 
-export {createDesign, getDesign, renameDesign, getStates, saveState, deleteState};
+export {ServerError, createDesign, getDesign, renameDesign, getStates, saveState, deleteState};
