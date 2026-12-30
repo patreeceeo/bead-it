@@ -1,0 +1,17 @@
+I want to create diagram(s) to help me understand how this app works at a glance. I'll create them myself first, then hand them to you for your feedback. What free tools would you suggest I look into using?
+
+---
+
+I'd want to be able to commit the design files with the code.
+
+---
+
+I've added a mermaid diagram to README
+
+---
+
+How's this?
+
+---
+
+How's this?
