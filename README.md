@@ -2,6 +2,7 @@
 
 ## Stack
 Frontend: Vue 3 + TypeScript + Vite
+
 Backend: FastAPI + Python3 + SQLite3
 
 ## Sequence Diagrams
