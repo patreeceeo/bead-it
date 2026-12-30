@@ -1,0 +1,9 @@
+Build a new feature set: Initially the first line the designer page should show: <title of design> <width> x <height> along with an edit button. Click edit and that line is replaced by a form for editing the title, width and height, along with a button to save changes. The changes should be immediately reflected on the top line, and changes persisted to the database in the background.
+
+---
+
+delete domEvent.ts. Also add a cancel button and use the times symbol instead of "x".
+
+---
+
+commit this
