@@ -46,6 +46,7 @@ sequenceDiagram
     Server->>Database: Select name from design
     Database-->>Server: name
     Server-->>Browser: name (the title)
+    Browser->>Browser: Remember design_id and name in local storage
     Browser->>Server: GET /api/design/:design_id/states
     Server->>Database: Select all from design_state for :design_id in chronological order
     Database-->>Server: List of states (may be empty)
@@ -59,6 +60,25 @@ sequenceDiagram
     else Has saved states
         Browser->>Browser: Restore undo history and show the latest state
     end
+```
+
+### Switch to another design
+
+The title is a dropdown of the designs opened in this browser. The list is kept in local storage, not fetched from the server, because anyone who knows a design's ID can edit it.
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Bead Designer
+    participant UI as User Interface
+    participant Persistence as Frontend Persistence Layer
+    participant Server
+
+    User->>UI: Select another title
+    UI->>Persistence: Open design
+    Persistence->>Server: Finish any queued requests
+    Server-->>Persistence: OK
+    Persistence->>Persistence: Go to /:design_id (full page load)
+    Note over UI,Server: Continues in "Open a design"
 ```
 
 ### Edit the title and size

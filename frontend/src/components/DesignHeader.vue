@@ -2,6 +2,8 @@
     import {reactive, ref} from "vue";
     import Button from "./Button.vue";
     import {getTitle, setTitle, getWidth, getHeight, setSize, maxSize, maxTitleLength} from "../state.ts";
+    import {getKnownDesigns} from "../knownDesigns.ts";
+    import {getDesignId, openDesign} from "../persistence.ts";
     import {Pencil, Save, X} from "@lucide/vue";
 
     const editing = ref(false);
@@ -18,6 +20,14 @@
 	setSize(draft.width, draft.height);
 	editing.value = false;
     }
+
+    const designId = getDesignId();
+    function switchDesign(event: Event) {
+	const select = event.target as HTMLSelectElement;
+	openDesign(select.value);
+	// This design stays selected until the other one loads, and if the user comes back to this page
+	select.value = designId;
+    }
 </script>
 
 <style scoped>
@@ -31,7 +41,8 @@
 
 .title {
     font-weight: bold;
-    overflow-wrap: anywhere;
+    font-size: inherit;
+    max-width: 100%;
 }
 </style>
 
@@ -44,7 +55,9 @@
 	<Button type="button" @click="editing = false" label="cancel"><X size="1rem"/></Button>
     </form>
     <div v-else class="header">
-	<span class="title">{{getTitle()}}</span>
+	<select class="title" aria-label="design" autocomplete="off" :value="designId" @change="switchDesign">
+	    <option v-for="design in getKnownDesigns()" :key="design.id" :value="design.id">{{design.name}}</option>
+	</select>
 	<span>{{getWidth()}} &times; {{getHeight()}}</span>
 	<Button @click="edit" label="edit"><Pencil size="1rem"/></Button>
     </div>

@@ -1,6 +1,7 @@
 import {watch} from "vue";
 import {createDesign, getDesign, renameDesign, getStates, saveState, deleteState} from "./lib/api.ts";
 import {addStateUpdateCallback, getState, initialize, replace} from "./lib/state.ts";
+import {rememberDesign} from "./knownDesigns.ts";
 import {getInitialState, getTitle, isValid, setTitle} from "./state.ts";
 
 // Backend ids of the states in the undo history, in the same order. A state that failed to save is null.
@@ -28,8 +29,17 @@ function popState(designId: string) {
     });
 }
 
+function getDesignId() {
+    return location.pathname.split("/")[1];
+}
+
+// Loads another design in place of this one, once all changes to this one are saved
+function openDesign(designId: string) {
+    enqueue(async () => location.assign(`/${designId}`));
+}
+
 async function load() {
-    const designId = location.pathname.split("/")[1];
+    const designId = getDesignId();
     if(!designId) {
 	// replace() keeps "/" out of the browser history, where going back would create another design
 	location.replace(`/${await createDesign("Untitled")}`);
@@ -39,7 +49,11 @@ async function load() {
 
     const [design, savedStates] = await Promise.all([getDesign(designId), getStates(designId)]);
     setTitle(design.name);
-    watch(getTitle, (title) => enqueue(() => renameDesign(designId, title)));
+    rememberDesign(designId, design.name);
+    watch(getTitle, (title) => {
+	rememberDesign(designId, title);
+	enqueue(() => renameDesign(designId, title));
+    });
 
     if(savedStates.length > 0) {
 	replace(savedStates.map(({id, ...state}) => {
@@ -69,4 +83,4 @@ function loadDesign() {
     return loading ??= load();
 }
 
-export {loadDesign};
+export {loadDesign, getDesignId, openDesign};
