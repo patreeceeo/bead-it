@@ -1,0 +1,13 @@
+I took a stab at the edit-then-undo diagram. How does it look, and could the title above be worded better?
+
+---
+
+I fixed those, take another look
+
+---
+
+How can I link on diagram to another, if I want to have a separate diagram for opening an existing diagram and link to it to complete the "Start a new design" diagram?
+
+---
+
+I split the diagrams, take another look
