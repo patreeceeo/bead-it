@@ -64,6 +64,24 @@
     display: flex;
 }
 
+#colorPalette {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+}
+
+.currentSwatch {
+    --bead-width: 3rem;
+    --bead-height: 3rem;
+}
+
+.swatches {
+    display: grid;
+    grid-template-columns: repeat(6, var(--bead-width));
+    gap: 2px;
+}
+
 </style>
 
 
@@ -79,20 +97,14 @@
 	    <Button :disabled="!inDesignMode()" :class="{active: getActiveTool() === 'erase'}" @click="setActiveTool('erase')" label="erase"><Eraser size="1rem"/></Button>
 	    <Button :disabled="!inDesignMode()" :class="{active: getActiveTool() === 'shift'}" @click="setActiveTool('shift')" label="shift"><Hand size="1rem"/></Button>
 	</div>
-	<table id="colorPalette" v-if="!inDesignMode() || getActiveTool() === 'paint'">
-	    <tbody>
-		<tr>
-		    <td v-if="inDesignMode()">
-			<Bead :color-code="getColorName(getPrimaryColor())" @click="getPrimaryColor() > 0 && colorPickerDialog.showModal()"><Brush size=".75rem"/></Bead>
-		    </td>
-		    <td v-for="(count, index) in getColorsUsed()">
-			<Bead :color-code="getColorName(index + 1)" @click="inDesignMode() && setPrimaryColor(index + 1)">
-			&times;{{count}}
-			</Bead>
-		    </td>
-		</tr>
-	    </tbody>
-	</table>
+	<div id="colorPalette" v-if="!inDesignMode() || getActiveTool() === 'paint'">
+	    <Bead v-if="inDesignMode()" class="currentSwatch" :color-code="getColorName(getPrimaryColor())" @click="getPrimaryColor() > 0 && colorPickerDialog.showModal()"><Brush size="1.5rem"/></Bead>
+	    <div class="swatches">
+		<Bead v-for="(count, index) in getColorsUsed()" :color-code="getColorName(index + 1)" @click="inDesignMode() && setPrimaryColor(index + 1)">
+		&times;{{count}}
+		</Bead>
+	    </div>
+	</div>
     </div>
     <section id="canvas" :class="{painting: inDesignMode() && getActiveTool() === 'paint', erasing: inDesignMode() && getActiveTool() === 'erase', shifting: inDesignMode() && getActiveTool() === 'shift'}" @pointerleave="pointerleave" @pointerup="pointerleave" @pointermove="pointermove">
 	<div :class="{beadGroup: true, visuallySeparate: !inDesignMode()}" v-for="group in groupBeads(getBeads(), getWidth())">

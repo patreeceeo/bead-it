@@ -17,11 +17,23 @@ function isValid() {
 }
 
 
+// Index 0 is transparent, the rest are the swatches. Beads refer to colors by index, so only ever append.
+const defaultColorNames = [
+    "transparent",
+    "blue", "green", "yellow", "orange", "red", "purple",
+    "black", "white", "gray", "saddlebrown", "hotpink", "turquoise",
+];
+
+// Designs saved when there were fewer swatches get the missing ones
+function addMissingColors(colorNames: string[]): string[] {
+    return [...colorNames, ...defaultColorNames.slice(colorNames.length)];
+}
+
 function getInitialState() {
     const width = 10;
     const height = 17;
     const beads = new Array(width * height).fill(0);
-    const colorNames = ["transparent", "blue", "green", "yellow", "orange", "red", "purple"];
+    const colorNames = [...defaultColorNames];
 
     return {
 	width, height, beads, colorNames
@@ -232,4 +244,4 @@ function setActiveTool(tool) {
 }
 
 
-export {getInitialState, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointermove, pointerleave, clear, getWidth, getHeight, setSize, maxSize, getTitle, setTitle, maxTitleLength, getPrimaryColor, setPrimaryColor, replaceColor, inDesignMode, toggleDesignMode, restorePrimaryColor, isValid, getActiveTool, setActiveTool};
+export {getInitialState, addMissingColors, getBeads, getColorName, getColorsUsed, pointerdown, pointerover, pointermove, pointerleave, clear, getWidth, getHeight, setSize, maxSize, getTitle, setTitle, maxTitleLength, getPrimaryColor, setPrimaryColor, replaceColor, inDesignMode, toggleDesignMode, restorePrimaryColor, isValid, getActiveTool, setActiveTool};

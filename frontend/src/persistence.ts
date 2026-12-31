@@ -3,7 +3,7 @@ import {createDesign, getDesign, renameDesign, deleteDesign, getStates, saveStat
 import {addStateUpdateCallback, getState, initialize, replace} from "./lib/state.ts";
 import {forgetDesign, getKnownDesigns, rememberDesign} from "./knownDesigns.ts";
 import {track, type Task} from "./serverStatus.ts";
-import {getInitialState, getTitle, isValid, setTitle} from "./state.ts";
+import {addMissingColors, getInitialState, getTitle, isValid, setTitle} from "./state.ts";
 
 // Backend ids of the states in the undo history, in the same order. A state that failed to save is null.
 const stateIds = [] as (number | null)[];
@@ -91,7 +91,7 @@ async function load() {
     if(savedStates.length > 0) {
 	replace(savedStates.map(({id, ...state}) => {
 	    stateIds.push(id);
-	    return state;
+	    return {...state, colorNames: addMissingColors(state.colorNames)};
 	}));
     } else {
 	initialize(getInitialState());
