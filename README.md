@@ -135,6 +135,8 @@ sequenceDiagram
 ### Edit a design, then undo
 
 The UI updates immediately. Changes are saved to the server in the background.
+
+A stroke (everything from pressing the pointer to releasing it or leaving the canvas) is a single undo step, and is saved once it ends.
 ```mermaid
 sequenceDiagram
     autonumber
@@ -144,9 +146,14 @@ sequenceDiagram
     participant Persistence as Frontend Persistence Layer
     participant Server
 
-    User->>UI: Edit design
-    UI->>State: Push state
-    State->>UI: Render latest state
+    User->>UI: Press pointer on a bead
+    UI->>State: Begin step
+    loop For each bead changed by the stroke
+        UI->>State: Push state (first change) or replace it (later changes)
+        State->>UI: Render latest state
+    end
+    User->>UI: Release pointer
+    UI->>State: End step
     State->>Persistence: Queue request
     Persistence->>Server: Push new design state (POST /api/design/:design_id/states)
     Server-->>Persistence: state_id

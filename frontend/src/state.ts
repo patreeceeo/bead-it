@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import {getState, setState} from "./lib/state.ts"
+import {getState, setState, beginStep, endStep} from "./lib/state.ts"
 import {shallowCopy} from "./lib/dataFns.ts"
 import * as z from "zod/mini";
 
@@ -31,8 +31,10 @@ function getInitialState() {
 let pointerIsDown = false;
 let pointerDownX = 0;
 let pointerDownY = 0;
+// Everything from pressing the pointer to releasing it, or leaving the canvas, is one stroke: a single undo step
 function pointerdown(index) {
     pointerIsDown = true;
+    beginStep();
     if(designMode.value && !shifting.value) {
 	setBead(index);
     }
@@ -68,6 +70,7 @@ function pointerover(index) {
 
 function pointerleave() {
     pointerIsDown = false;
+    endStep();
 };
 
 let primaryColor = ref(1);

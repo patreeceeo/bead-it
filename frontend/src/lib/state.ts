@@ -6,6 +6,10 @@ const stateUpdateCallbacks = [] as ((change: StateChange)=>void)[];
 const states = ref([] as any[]);
 let stateUpdateWasCancelled = false;
 
+// While a step is open, all updates are combined into a single entry in the undo history
+let stepIsOpen = false;
+let stepHasChanges = false;
+
 function initialize(initialState) {
     states.value.push(initialState);
 }
@@ -39,12 +43,33 @@ function setState(updater) {
 
     if(stateUpdateWasCancelled) return;
 
-    states.value.push(newState);
-    runStateUpdateCallbacks("push");
+    if(stepHasChanges) {
+	states.value[states.value.length - 1] = newState;
+    } else {
+	states.value.push(newState);
+    }
+
+    if(stepIsOpen) {
+	stepHasChanges = true;
+    } else {
+	runStateUpdateCallbacks("push");
+    }
 }
 
+function beginStep() {
+    stepIsOpen = true;
+}
+
+// Callbacks run here, once for the whole step, and only if it changed anything
+function endStep() {
+    const hadChanges = stepHasChanges;
+    stepIsOpen = false;
+    stepHasChanges = false;
+    if(hadChanges) runStateUpdateCallbacks("push");
+}
 
 function undo() {
+    endStep();
     if(canUndo()) {
 	states.value.pop();
 	runStateUpdateCallbacks("undo");
@@ -59,4 +84,4 @@ function replace(value) {
     states.value = value;
 }
 
-export {initialize, getState, setState, addStateUpdateCallback, undo, canUndo, shallowCopy, replace};
+export {initialize, getState, setState, beginStep, endStep, addStateUpdateCallback, undo, canUndo, shallowCopy, replace};
