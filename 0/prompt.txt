@@ -1,0 +1,13 @@
+The color swatches should only be visible when the paint brush tool is selected, or when the make mode is active (make button is pressed.) In the latter case, it should only be used to display the counts of the colors of beads. Currently if you switch from the paint tool to shift tool, the swatches stay visible.
+
+---
+
+Instead of hiding the other buttons in make mode, just make them disabled.
+
+---
+
+The disabled buttons shouldn't react visually to being clicked.
+
+---
+
+commit this
