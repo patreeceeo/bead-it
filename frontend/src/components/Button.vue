@@ -14,7 +14,7 @@ button {
     border: 0.25rem outset;
     background-color: lightgrey;
 
-    &:active, &.active {
+    &:active:not(:disabled), &.active {
 	border: 0.25rem inset;
     }
 

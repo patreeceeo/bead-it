@@ -73,20 +73,20 @@
 	<DesignHeader />
 	<div class="button-group">
 	    <Button @click="toggleDesignMode" :class="{active: !inDesignMode()}" label="make"><Play size="1rem"/></Button>
-	    <Button v-if="inDesignMode()" @click="clear" label="clear"><MopSparkles size="1rem"/></Button>
-	    <Button v-if="inDesignMode()" @click="undo" :disabled="!canUndo()" label="undo"><RotateCcwClock size="1rem"/></Button>
-	    <Button v-if="inDesignMode()" :class="{active: getActiveTool() === 'paint'}" @click="setActiveTool('paint')" label="paint"><Brush size="1rem"/></Button>
-	    <Button v-if="inDesignMode()" :class="{active: getActiveTool() === 'erase'}" @click="setActiveTool('erase')" label="erase"><Eraser size="1rem"/></Button>
-	    <Button v-if="inDesignMode()" :class="{active: getActiveTool() === 'shift'}" @click="setActiveTool('shift')" label="shift"><Hand size="1rem"/></Button>
+	    <Button :disabled="!inDesignMode()" @click="clear" label="clear"><MopSparkles size="1rem"/></Button>
+	    <Button @click="undo" :disabled="!inDesignMode() || !canUndo()" label="undo"><RotateCcwClock size="1rem"/></Button>
+	    <Button :disabled="!inDesignMode()" :class="{active: getActiveTool() === 'paint'}" @click="setActiveTool('paint')" label="paint"><Brush size="1rem"/></Button>
+	    <Button :disabled="!inDesignMode()" :class="{active: getActiveTool() === 'erase'}" @click="setActiveTool('erase')" label="erase"><Eraser size="1rem"/></Button>
+	    <Button :disabled="!inDesignMode()" :class="{active: getActiveTool() === 'shift'}" @click="setActiveTool('shift')" label="shift"><Hand size="1rem"/></Button>
 	</div>
-	<table id="colorPalette" v-if="getPrimaryColor() !== 0">
+	<table id="colorPalette" v-if="!inDesignMode() || getActiveTool() === 'paint'">
 	    <tbody>
 		<tr>
 		    <td v-if="inDesignMode()">
 			<Bead :color-code="getColorName(getPrimaryColor())" @click="getPrimaryColor() > 0 && colorPickerDialog.showModal()"><Brush size=".75rem"/></Bead>
 		    </td>
 		    <td v-for="(count, index) in getColorsUsed()">
-			<Bead :color-code="getColorName(index + 1)" @click="setPrimaryColor(index + 1)">
+			<Bead :color-code="getColorName(index + 1)" @click="inDesignMode() && setPrimaryColor(index + 1)">
 			&times;{{count}}
 			</Bead>
 		    </td>
