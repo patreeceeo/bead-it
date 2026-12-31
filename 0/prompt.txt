@@ -1,0 +1,5 @@
+Add 6 more color swatches. The current color swatch should be double size. Arrange the other 12 in two rows of 6.
+
+---
+
+commit this
