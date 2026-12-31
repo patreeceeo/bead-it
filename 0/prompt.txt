@@ -1,0 +1,5 @@
+Save each stroke instead of each changed bead. The undo history should only contain full strokes.
+
+---
+
+commit this, merge to main, push it, and delete the branch.
